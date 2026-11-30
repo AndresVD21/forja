@@ -41,6 +41,8 @@ rows as warm-up, normal or to failure and asked for a visible cue on the set num
 One choice represents the three mutually exclusive values directly. Two switches would need
 rules for clearing one when the other is selected. See the [paired boards](../assets/post-m3/workout-routines/README.md).
 
+This change ships before M4, the six-week plan.
+
 ## Consequences
 
 | Owner / package | Implementation handoff |

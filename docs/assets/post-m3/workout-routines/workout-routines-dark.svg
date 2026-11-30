@@ -201,17 +201,17 @@
 <rect x="16" y="601" width="358" height="44" rx="12" fill="#E8E8EC" stroke="none"/>
 <text x="195.0" y="629" fill="#111113" font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="650" text-anchor="middle">Add 2 exercises</text>
 </g>
-<text x="1676" y="34" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="18" font-weight="650" text-anchor="start">Catalogue suggestion</text>
+<text x="1676" y="34" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="18" font-weight="650" text-anchor="start">Share a new exercise</text>
 <g transform="translate(1676 52)">
 <rect x="0" y="0" width="390" height="662" rx="17" fill="#111113" stroke="#777780"/>
-<text x="16" y="48" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="24" font-weight="700" text-anchor="start">Spider curl</text>
-<text x="16" y="74" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Private exercise</text>
+<text x="16" y="48" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="24" font-weight="700" text-anchor="start">New exercise</text>
+<text x="16" y="74" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Spider curl · Dumbbell</text>
 <rect x="16" y="100" width="358" height="44" rx="12" fill="#1C1C1F" stroke="#777780"/>
-<text x="195.0" y="128" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="650" text-anchor="middle">Suggest to catalogue</text>
+<text x="195.0" y="128" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="650" text-anchor="middle">Share with catalogue</text>
 <rect x="1" y="1" width="388" height="659" rx="16" fill="#000000" opacity=".56"/>
 <rect x="1" y="253" width="388" height="408" rx="16" fill="#1C1C1F" stroke="#777780"/>
-<text x="18" y="291" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="22" font-weight="700" text-anchor="start">Suggest to catalogue</text>
-<text x="18" y="315" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Review the exercise details you’ll share.</text>
+<text x="18" y="291" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="22" font-weight="700" text-anchor="start">Share with catalogue</text>
+<text x="18" y="315" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Check the exercise details you’ll share.</text>
 <rect x="18" y="336" width="354" height="1" rx="0" fill="#45454C" stroke="none"/>
 <text x="18" y="361" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Exercise</text>
 <text x="370" y="361" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="end">Spider curl</text>
@@ -224,11 +224,11 @@
 <rect x="18" y="462" width="354" height="1" rx="0" fill="#45454C" stroke="none"/>
 <text x="18" y="487" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Weight entry</text>
 <text x="370" y="487" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="15" font-weight="600" text-anchor="end">Entered weight · kg default</text>
-<text x="18" y="529" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="15" font-weight="400" text-anchor="start">Your exercise stays private during review.</text>
+<text x="18" y="529" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="15" font-weight="400" text-anchor="start">Catalogue users can see these details.</text>
 <text x="18" y="554" fill="#B4B4BC" font-family="Geist, system-ui, sans-serif" font-size="15" font-weight="400" text-anchor="start">Workout history and notes stay private.</text>
 <rect x="18" y="601" width="104" height="44" rx="12" fill="#1C1C1F" stroke="#777780"/>
 <text x="70.0" y="629" fill="#F4F4F5" font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="650" text-anchor="middle">Cancel</text>
 <rect x="132" y="601" width="240" height="44" rx="12" fill="#E8E8EC" stroke="none"/>
-<text x="252.0" y="629" fill="#111113" font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="650" text-anchor="middle">Send suggestion</text>
+<text x="252.0" y="629" fill="#111113" font-family="Geist, system-ui, sans-serif" font-size="16" font-weight="650" text-anchor="middle">Save and share</text>
 </g>
 </svg>

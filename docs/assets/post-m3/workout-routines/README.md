@@ -2,7 +2,7 @@
 
 | File | Purpose |
 |---|---|
-| [workout-routines-light.svg](workout-routines-light.svg) | Light reference for workout entry, set type, routine editing, the exercise picker and the opt-in suggestion |
+| [workout-routines-light.svg](workout-routines-light.svg) | Light reference for workout entry, set type, routine editing, the exercise picker and the opt-in catalogue sharing |
 | [workout-routines-dark.svg](workout-routines-dark.svg) | The same states using the dark theme |
 
 ![Compact workouts and routines in light theme](workout-routines-light.svg)
@@ -11,8 +11,9 @@
 
 Each frame represents a separate 390 px screen or sheet state. The workout frame shows
 partially logged sets after the user entered weights and selected actual failure on set 3.
-The Confirm column is shown for a workout started from a routine. Whether manual logging
-also uses it is open in [PLAN section 8](../../../PLAN.md#open-decisions-for-post-m3-and-m4).
+The **Confirm** column appears only in workouts started from a routine. Manual logging
+continues to use the existing save flow. The sharing frame shows the preview after opt-in
+during creation. A duplicate match leads to the existing-exercise choice described in 0014.
 Use the existing
 [M3 palette](../../m3-pages/README.md) and the set type semantic colors shown here.
 Leave room for 44 px targets and 16 px inputs. Implement real confirmation controls and
@@ -36,12 +37,13 @@ Forja. The repo decisions define handling for saving, conflicts and empty states
 | Planned to failure | Objetivo al fallo |
 | Add exercises | Agregar ejercicios |
 | How to | Cómo se hace |
-| Suggest to catalogue | Sugerir al catálogo |
-| Send suggestion | Enviar sugerencia |
-| Pending review | En revisión |
-| Added to catalogue | Agregado al catálogo |
-| Already in catalogue | Ya está en el catálogo |
-| Declined | Rechazado |
+| Share with catalogue | Compartir con el catálogo |
+| Save privately | Guardar en privado |
+| Check the exercise details you’ll share. | Revisa los datos del ejercicio que vas a compartir. |
+| Catalogue users can see these details. | Los usuarios del catálogo podrán ver estos datos. |
+| Save and share | Guardar y compartir |
+| Possible duplicate | Posible duplicado |
+| Use existing exercise | Usar ejercicio existente |
 
 See decisions [0012](../../../decisions/0012-compact-workout-layout.md),
 [0013](../../../decisions/0013-workout-set-types.md) and

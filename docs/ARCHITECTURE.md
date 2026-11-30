@@ -202,7 +202,6 @@ users ─┬─< exercises
        │
        ├─< routines ──< routine_exercises ──< routine_set_targets
        │                   └── exercise_id → exercises
-       ├─< catalogue_suggestions ── published or matched exercise_id → exercises
        ├─< training_days (Chest, Back, Legs…)
        ├─< activities (volleyball on a given date)
        ├─< reference_weights (last known weight per exercise and gym, from the notes)
@@ -228,7 +227,6 @@ users ─┬─< exercises
 | `routines` | `user_id`, `title` | Private to the owner |
 | `routine_exercises` | `routine_id`, `exercise_id`, `position` | Ordered within the routine. The exercise reference must be visible to the owner. |
 | `routine_set_targets` | `routine_exercise_id`, `position`, `target_reps`, `set_type` | Ordered targets using the same set types as workout sets |
-| `catalogue_suggestions` | `submitted_by`, shared exercise metadata, `status`, `reviewed_by?`, `catalogue_exercise_id?` | Metadata includes the proposed name and only the fields needed to identify and log the exercise. Status is pending, added, matched, or declined. Added and matched suggestions link to the shared exercise. |
 | `workouts` | `user_id`, `location_id`, `training_day_id?`, `plan_week_id?`, `performed_on`, `notes` | Index on (`user_id`, `performed_on`) |
 | `workout_exercises` | `workout_id`, `exercise_id`, `position`, `note` | One exercise within a workout; holds notes like "last two" |
 | `workout_sets` | `workout_exercise_id`, `set_number`, `reps`, `weight`, `unit`, `set_type` | One row per set, each with its own weight. Set type is `warm_up`, `normal`, or `failure` ([0013 rollout](decisions/0013-workout-set-types.md)). |
@@ -242,10 +240,10 @@ their exercise. Private exercises, training days, activities, reference weights,
 and routines are user-scoped. Child rows, including routine exercises, routine targets and
 workout sets, inherit scope via the owning parent.
 
-Catalogue suggestions are scoped to their submitter and authorized reviewers. Pending suggestions
-are visible only to those users. Publication makes the approved exercise metadata visible through
-the catalogue entry. Reviewer membership and the mechanism used to identify reviewers are open
-in [PLAN section 8](PLAN.md#open-decisions-for-post-m3-and-m4).
+Catalogue sharing is opt-in at exercise creation. After a server-side duplicate check, a new
+shared entry is immediately visible to signed-in users. Only catalogue metadata is shared.
+Existing private exercise references retain their scope
+([0014](decisions/0014-routines-and-catalogue-suggestions.md)).
 
 ## 4. Front-end concepts we will meet
 
@@ -329,8 +327,8 @@ in [PLAN section 8](PLAN.md#open-decisions-for-post-m3-and-m4).
   visible in history and are excluded from working-weight selection. See
   [decision 0013](decisions/0013-workout-set-types.md).
 - A routine stores ordered exercise and set targets. Starting it creates a separate editable
-  workout draft. The shared exercise catalogue grows through explicit reviewed suggestions
-  while custom exercises remain private. See [decision 0014](decisions/0014-routines-and-catalogue-suggestions.md).
+  workout draft. The shared exercise catalogue grows through opt-in publication after a duplicate
+  check. Custom exercises are private by default. See [decision 0014](decisions/0014-routines-and-catalogue-suggestions.md).
 
 ## 5. Testing strategy
 

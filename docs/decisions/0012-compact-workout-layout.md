@@ -19,6 +19,8 @@ recovers vertical space while keeping the logging controls usable one-handed.
 
 See the [paired boards](../assets/post-m3/workout-routines/README.md).
 
+This change ships before M4, the six-week plan.
+
 ## Consequences
 
 | Owner / package | Implementation handoff |

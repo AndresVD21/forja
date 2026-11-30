@@ -54,6 +54,13 @@ The owner selected explicit suggestions with review.
 
 See the [paired boards](../assets/post-m3/workout-routines/README.md).
 
+### Open implementation decisions
+
+Reviewer identity and authorization, ownership and initial coverage of the bilingual technique
+cues, and whether manual logging also has a Confirm column are open. The boards show confirmation
+in the routine case. Release order and routine integration with the six-week plan are also open.
+See [PLAN section 8](../PLAN.md#open-decisions-for-post-m3-and-m4).
+
 ## Consequences
 
 | Owner / package | Implementation handoff |

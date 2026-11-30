@@ -22,10 +22,17 @@ rows as warm-up, normal or to failure and asked for a visible cue on the set num
   their scope clear. Mark working sets to failure affects current Normal rows and leaves
   Warm-up rows alone. Clear failure marks changes current Failure rows to Normal. Both leave
   deleted snapshots intact.
-- Store one type (`warm_up`, `normal`, `failure`) on each saved set. An append-only migration
-  maps historical true to Failure and historical false to Normal. Keep the plan-week failure
-  boolean, which describes a planned week. Use a compatibility phase if the old app can still
-  write during rollout. Avoid two writable sources of truth in the final schema.
+- Store one type (`warm_up`, `normal`, `failure`) on each saved set. Keep the plan-week failure
+  boolean, which describes a planned week. Vercel runs migrations before the new app serves
+  traffic, so the previous app can still read and write during rollout. Use two append-only
+  migration releases.
+  - **Expand.** Add the set type column. Backfill historical true as Failure and false as
+    Normal. Keep `workout_sets.to_failure` readable and writable during the rollout.
+    Maintain compatibility in both directions so writes by the old app still get the correct
+    set type and the legacy flag remains valid for writes by the new app.
+  - **Contract.** In a later release, once all serving and rollback versions can operate
+    without the legacy workout-set flag, drop `workout_sets.to_failure`. The set type becomes
+    the single stored classification.
 - Keep warm-ups in the workout record. Exclude them from representative Last time weights and
   progression inputs. A warm-up-only workout does not displace the last eligible working sets
   within the existing location-first order. Actual Failure sets remain eligible for the
@@ -39,7 +46,7 @@ rules for clearing one when the other is selected. See the [paired boards](../as
 | Owner / package | Implementation handoff |
 |---|---|
 | frontend-dev / apps/web | Reuse the details sheet and draft mechanics with a set-number trigger, type selector, localized markers and working-set bulk actions. Round-trip type through create, edit, details, draft recovery and deletion Undo. |
-| backend-dev / apps/web actions and packages/db | Add and backfill the set type through a compatible migration. Validate the type in owner-scoped writes and reads. Ensure source lookup can skip warm-up-only records. |
+| backend-dev / apps/web actions and packages/db | Add and backfill the set type through the expand and contract releases. Validate the type in owner-scoped writes and reads. Ensure source lookup can skip warm-up-only records. |
 | domain-dev / packages/core | Define the type and shared eligibility rules for representative weights and proposals. Preserve the plan-week intent and formulas. |
-| test-engineer / apps/web, packages/core, packages/db and e2e | Cover migration and old writes during rollout if applicable, type exclusivity, mixed units, warm-up-only history, proposal selection, bulk actions, repeated Undo and both locales and themes. |
+| test-engineer / apps/web, packages/core, packages/db and e2e | Cover migration and old writes during the expand rollout, type exclusivity, mixed units, warm-up-only history, proposal selection, bulk actions, repeated Undo and both locales and themes. |
 | orchestrator / docs | Agree on the set contract and deployment sequence before parallel implementation. Carry the selection rules into M4. |

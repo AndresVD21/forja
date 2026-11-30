@@ -11,6 +11,8 @@
 
 Each frame represents a separate 390 px screen or sheet state. The workout frame shows
 partially logged sets after the user entered weights and selected actual failure on set 3.
+The Confirm column is shown for a workout started from a routine. Whether manual logging
+also uses it is open in [PLAN section 8](../../../PLAN.md#open-decisions-for-post-m3-and-m4).
 Use the existing
 [M3 palette](../../m3-pages/README.md) and the set type semantic colors shown here.
 Leave room for 44 px targets and 16 px inputs. Implement real confirmation controls and

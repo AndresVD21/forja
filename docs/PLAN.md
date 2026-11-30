@@ -187,6 +187,11 @@ Scope and page designs: [decision 0004](decisions/0004-m3-page-designs.md) (desi
 - [x] Dumbbell exercises: "Entered weight" wording ([decision 0010](decisions/0010-dumbbell-weight-copy.md))
 - [x] Gyms are one shared list, named "SmartFit …"; anyone can add a missing gym ([decision 0011](decisions/0011-shared-gyms.md))
 - [ ] Exercises and Settings tabs, gym and training-day management, manual theme switch, activity entry
+- [ ] Compact workout layout ([decision 0012](decisions/0012-compact-workout-layout.md))
+- [ ] Workout set types ([decision 0013](decisions/0013-workout-set-types.md))
+- [ ] Routines and catalogue suggestions ([decision 0014](decisions/0014-routines-and-catalogue-suggestions.md))
+
+The release order for these three items relative to M4 is [open in section 8](#open-decisions-for-post-m3-and-m4).
 
 ### M4 — The 6-week plan
 - [ ] Create plan from template, choose exercises and starting weights (*frontend-dev* + *backend-dev*)
@@ -269,3 +274,11 @@ Not blocking. Correct them whenever convenient; they only affect seed data.
     [decision 0009](decisions/0009-past-day-workout.md): the unsaved draft is kept for accidental navigation (in
     memory; a reload or sign-out still clears it), and starting a workout for a different date asks whether to
     resume the draft or discard it.
+
+### Open decisions for post-M3 and M4
+
+15. **Catalogue review** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). Who reviews suggestions, and how does Forja authorize those accounts?
+16. **Technique cues** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). Who writes and reviews the English and Spanish cues, and which exercises get coverage first?
+17. **Set confirmation** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). Does Confirm apply only to workouts started from routines, or also to manual logging?
+18. **Release order** ([0012](decisions/0012-compact-workout-layout.md), [0013](decisions/0013-workout-set-types.md), [0014](decisions/0014-routines-and-catalogue-suggestions.md)). Which items ship before M4, during it, or after it?
+19. **M4 routine integration** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). Can a plan day start from a saved routine, and how would routine targets and plan-proposed targets interact?

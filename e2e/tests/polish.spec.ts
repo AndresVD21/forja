@@ -231,11 +231,16 @@ test("a kept entry page does not steal focus or scroll when it becomes visible a
   await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
   await page.getByRole("link", { name: "Log workout" }).click();
   await expect(page).toHaveURL(/\/workouts\/new$/);
+  // Where the page landed, not 0. When earlier tests leave enough workouts on today (every Monday, when the
+  // whole week is one day) the home page is taller than the screen. Playwright then scrolls it to the bottom
+  // to click the sticky link, and Next keeps that offset because the entry page's top is still on screen.
+  // The app did not scroll, so only a change from here would be the effect's doing.
+  const landedAt = await page.evaluate(() => window.scrollY);
   await expect(page.getByRole("heading", { level: 1, name: "Log workout" })).toBeVisible();
 
   // Give a wrongly re-run effect time to act (the focus call is synchronous, the smooth scroll is not).
   await page.waitForTimeout(1000);
   await expect(name).not.toBeFocused();
   await expect(page.locator('[aria-invalid="true"]:focus')).toHaveCount(0);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(landedAt);
 });

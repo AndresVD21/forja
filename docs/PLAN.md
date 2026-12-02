@@ -187,6 +187,11 @@ Scope and page designs: [decision 0004](decisions/0004-m3-page-designs.md) (desi
 - [x] Dumbbell exercises: "Entered weight" wording ([decision 0010](decisions/0010-dumbbell-weight-copy.md))
 - [x] Gyms are one shared list, named "SmartFit …"; anyone can add a missing gym ([decision 0011](decisions/0011-shared-gyms.md))
 - [ ] Exercises and Settings tabs, gym and training-day management, manual theme switch, activity entry
+- [ ] Compact workout layout ([decision 0012](decisions/0012-compact-workout-layout.md))
+- [ ] Workout set types ([decision 0013](decisions/0013-workout-set-types.md))
+- [ ] Routines and opt-in catalogue sharing ([decision 0014](decisions/0014-routines-and-catalogue-suggestions.md))
+
+Compact layout (0012) and set types (0013) ship before M4. Routines, catalogue sharing and initial technique guidance (0014) ship after M4.
 
 ### M4 — The 6-week plan
 - [ ] Create plan from template, choose exercises and starting weights (*frontend-dev* + *backend-dev*)
@@ -269,3 +274,8 @@ Not blocking. Correct them whenever convenient; they only affect seed data.
     [decision 0009](decisions/0009-past-day-workout.md): the unsaved draft is kept for accidental navigation (in
     memory; a reload or sign-out still clears it), and starting a workout for a different date asks whether to
     resume the draft or discard it.
+
+### Open decisions for post-M3 and M4
+
+15. **Technique cue ownership** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). The owner's logged exercises define the initial batch. Who writes and reviews the English and Spanish cues based on published exercise guides?
+16. **M4 routine integration** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). Can a plan day start from a saved routine, and how would routine targets and plan-proposed targets interact?

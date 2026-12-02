@@ -71,65 +71,73 @@ export function HistoryDays({ days, children }: Props) {
         {status}
       </p>
 
-      {/* -mx-2 lends the strip the page padding so seven 44 px columns fit on a narrow phone. */}
-      <ul aria-label={t("weekDays")} className="-mx-2 grid grid-cols-[repeat(7,minmax(2.75rem,1fr))] text-center">
-        {days.map((day) => {
-          const isSelected = day.date === selected;
-          // The look of the day number. Three independent cues: filled = today, ring = selected, dot = entries.
-          const number = (
-            <span
-              aria-hidden
-              className={cn(
-                "flex size-11 items-center justify-center rounded-xl text-lg font-semibold tabular-nums",
-                day.isToday && "bg-accent text-accent-ink",
-                day.isFuture && "text-muted",
-                // A box-shadow ring, not an outline: the keyboard focus ring is an outline and must stay visible.
-                isSelected && "ring-2 ring-accent ring-offset-1 ring-offset-page",
-                isSelected && !day.isToday && "text-accent",
-              )}
-            >
-              {day.number}
-            </span>
-          );
-          const dot = (
-            <span aria-hidden className={cn("size-1.5 rounded-full", day.hasEntries ? "bg-ink" : "bg-transparent")} />
-          );
-          const weekday = (
-            <span aria-hidden className="text-sm text-muted">
-              {day.weekday}
-            </span>
-          );
-          return (
-            <li key={day.date} className="flex justify-center">
-              {day.isFuture ? (
-                // Static: a date you can read but not pick. The words stay for screen readers.
-                <div aria-current={day.isToday ? "date" : undefined} className="flex min-w-11 flex-col items-center gap-1">
-                  <span className="sr-only">{day.name}</span>
-                  {weekday}
-                  {number}
-                  {dot}
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  ref={(node) => {
-                    if (node) buttons.current.set(day.date, node);
-                    else buttons.current.delete(day.date);
-                  }}
-                  aria-current={day.isToday ? "date" : undefined}
-                  aria-label={isSelected ? `${day.name}, ${t("daySelected")}` : day.name}
-                  onClick={() => toggle(day)}
-                  className="flex min-w-11 flex-col items-center gap-1 rounded-xl"
-                >
-                  {weekday}
-                  {number}
-                  {dot}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {/* -mx-2 lends the strip the page padding so seven 44 px columns fit on a narrow phone. The wrapper is a
+          container so the grid can ask how wide it is, in rem: at 200% text a rem is 32 px, 17rem no longer fits,
+          and the days wrap into rows (still in date order) instead of widening the page. A viewport media query
+          cannot do this, because text zoom does not change the viewport. */}
+      <div className="@container -mx-2">
+        <ul
+          aria-label={t("weekDays")}
+          className="grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] text-center @min-[17rem]:grid-cols-[repeat(7,minmax(2.75rem,1fr))]"
+        >
+          {days.map((day) => {
+            const isSelected = day.date === selected;
+            // The look of the day number. Three independent cues: filled = today, ring = selected, dot = entries.
+            const number = (
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-11 items-center justify-center rounded-xl text-lg font-semibold tabular-nums",
+                  day.isToday && "bg-accent text-accent-ink",
+                  day.isFuture && "text-muted",
+                  // A box-shadow ring, not an outline: the keyboard focus ring is an outline and must stay visible.
+                  isSelected && "ring-2 ring-accent ring-offset-1 ring-offset-page",
+                  isSelected && !day.isToday && "text-accent",
+                )}
+              >
+                {day.number}
+              </span>
+            );
+            const dot = (
+              <span aria-hidden className={cn("size-1.5 rounded-full", day.hasEntries ? "bg-ink" : "bg-transparent")} />
+            );
+            const weekday = (
+              <span aria-hidden className="text-sm text-muted">
+                {day.weekday}
+              </span>
+            );
+            return (
+              <li key={day.date} className="flex justify-center">
+                {day.isFuture ? (
+                  // Static: a date you can read but not pick. The words stay for screen readers.
+                  <div aria-current={day.isToday ? "date" : undefined} className="flex min-w-11 flex-col items-center gap-1">
+                    <span className="sr-only">{day.name}</span>
+                    {weekday}
+                    {number}
+                    {dot}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    ref={(node) => {
+                      if (node) buttons.current.set(day.date, node);
+                      else buttons.current.delete(day.date);
+                    }}
+                    aria-current={day.isToday ? "date" : undefined}
+                    aria-label={isSelected ? `${day.name}, ${t("daySelected")}` : day.name}
+                    onClick={() => toggle(day)}
+                    className="flex min-w-11 flex-col items-center gap-1 rounded-xl"
+                  >
+                    {weekday}
+                    {number}
+                    {dot}
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
       {children}
 

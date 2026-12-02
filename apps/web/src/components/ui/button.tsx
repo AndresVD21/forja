@@ -11,8 +11,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-ink h-12 hover:opacity-90",
-        outline: "border border-field bg-surface text-ink h-12 hover:bg-page",
+        primary: "bg-primary text-primary-ink min-h-12 py-2 hover:opacity-90",
+        outline: "border border-field bg-surface text-ink min-h-12 py-2 hover:bg-page",
         text: "text-accent hover:underline",
       },
       fullWidth: { true: "w-full", false: "" },

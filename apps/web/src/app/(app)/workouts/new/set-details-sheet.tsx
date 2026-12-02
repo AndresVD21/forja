@@ -116,16 +116,16 @@ export function SetDetailsSheet({
               </Button>
             </div>
           )}
-          <p className="text-center text-sm text-muted">{pendingUnit ? t("sheet.previewNote") : t(editing ? "sheet.draftNoteEdit" : "sheet.draftNote")}</p>
+          <p className="text-center text-meta text-muted">{pendingUnit ? t("sheet.previewNote") : t(editing ? "sheet.draftNoteEdit" : "sheet.draftNote")}</p>
         </div>
       }
     >
-      <div className="flex flex-col gap-4">
-        <p className="rounded-xl border border-field px-3 py-2 text-lg font-semibold tabular-nums">{summary}</p>
+      <div className="flex flex-col gap-3">
+        <p className="rounded-xl border border-field px-3 py-1.5 text-lg font-semibold tabular-nums">{summary}</p>
 
         {/* Set type: native radios (arrow keys and roles for free). Choosing edits the draft right away. */}
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-lg font-semibold">{t("sheet.typeHeading")}</legend>
+        <fieldset className="flex flex-col gap-1">
+          <legend className="mb-1 text-item-title">{t("sheet.typeHeading")}</legend>
           {SET_TYPES.map((type) => (
             <TypeChoice
               key={type}
@@ -141,8 +141,8 @@ export function SetDetailsSheet({
         <hr className="border-line" />
 
         <div className="flex flex-col gap-2">
-          {pendingUnit && <p className="text-lg font-semibold">{t("sheet.current", { weight: show(set.weight.trim(), set.unit) })}</p>}
-          {!pendingUnit && <p className="text-lg font-semibold">{t("sheet.unitHeading")}</p>}
+          {pendingUnit && <p className="text-item-title">{t("sheet.current", { weight: show(set.weight.trim(), set.unit) })}</p>}
+          {!pendingUnit && <p className="text-item-title">{t("sheet.unitHeading")}</p>}
           <SegmentedControl<Unit>
             label={t("sheet.unitHeading")}
             value={pendingUnit ?? set.unit}
@@ -153,7 +153,7 @@ export function SetDetailsSheet({
               { value: "lb", text: "lb", label: t("unitLb") },
             ]}
           />
-          {!pendingUnit && <p className="text-base text-muted">{hasWeight ? t("sheet.unitHintFilled") : t("sheet.unitHintBlank")}</p>}
+          {!pendingUnit && <p className="text-meta text-muted">{hasWeight ? t("sheet.unitHintFilled") : t("sheet.unitHintBlank")}</p>}
 
           {pendingUnit && (
             // Native radios: the browser already gives them arrow-key movement and the right roles.
@@ -202,7 +202,7 @@ function TypeChoice({ name, checked, onSelect, title, help }: { name: string; ch
   const id = useId();
   return (
     // Same pattern as UnitChoice: the whole card is the label (44 px+), the name is the title, the help describes.
-    <label className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 ${checked ? "border-accent" : "border-field"}`}>
+    <label className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2 ${checked ? "border-accent" : "border-field"}`}>
       <input
         type="radio"
         name={name}
@@ -213,8 +213,8 @@ function TypeChoice({ name, checked, onSelect, title, help }: { name: string; ch
         className="mt-1 size-5 shrink-0 accent-accent"
       />
       <span className="flex min-w-0 flex-col">
-        <span id={`${id}-title`} className="text-lg font-semibold">{title}</span>
-        <span id={`${id}-help`} className="text-base text-muted">{help}</span>
+        <span id={`${id}-title`} className="text-base font-semibold">{title}</span>
+        <span id={`${id}-help`} className="text-meta text-muted">{help}</span>
       </span>
     </label>
   );
@@ -242,7 +242,7 @@ function UnitChoice({
     // The whole card is the label, so the tap target is the full card (well over 44 px). The radio's accessible
     // name is only the title (aria-labelledby); the preview and help are its description, not part of the name.
     <label
-      className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 ${checked ? "border-accent" : "border-field"} ${disabled ? "opacity-60" : ""}`}
+      className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2 ${checked ? "border-accent" : "border-field"} ${disabled ? "opacity-60" : ""}`}
     >
       <input
         type="radio"
@@ -255,9 +255,9 @@ function UnitChoice({
         className="mt-1 size-5 shrink-0 accent-accent"
       />
       <span className="flex min-w-0 flex-col">
-        <span id={`${id}-title`} className="text-lg font-semibold">{title}</span>
-        {preview && <span id={`${id}-preview`} className="text-lg tabular-nums">{preview}</span>}
-        <span id={`${id}-help`} className="text-base text-muted">{help}</span>
+        <span id={`${id}-title`} className="text-base font-semibold">{title}</span>
+        {preview && <span id={`${id}-preview`} className="text-base tabular-nums">{preview}</span>}
+        <span id={`${id}-help`} className="text-meta text-muted">{help}</span>
       </span>
     </label>
   );

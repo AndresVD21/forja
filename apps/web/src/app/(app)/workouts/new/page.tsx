@@ -18,7 +18,7 @@ export default async function NewWorkoutPage({ searchParams }: PageProps<"/worko
         <Link href="/" aria-label={t("back")} className={`${iconButtonClasses} shrink-0`}>
           <ChevronLeft aria-hidden />
         </Link>
-        <h1 className="min-w-0 flex-1 text-balance text-center text-page-title">
+        <h1 className="min-w-0 flex-1 break-words text-balance text-center text-page-title">
           {t("title")}
         </h1>
         <span aria-hidden className="w-11 shrink-0" />

@@ -7,6 +7,7 @@ import {
   estimateOneRepMax,
   percentageProposal,
   proposeNextWeight,
+  representativeSet,
   weightForReps,
   type ProposalInput,
 } from "./proposal";
@@ -224,6 +225,9 @@ describe("proposeNextWeight", () => {
   it("falls back when the only failure set has zero reps", () => {
     expect(proposeNextWeight({ ...base, sets: [set(0, 50, "failure")] }).method).toBe("percentage");
   });
+  // The two warm-up tests below pass even without the filter in proposeNextWeight, because
+  // bestFailureSet already ignores warm-ups and percentageProposal does not read `sets`. No current
+  // strategy can make them fail; they are regression guards for the entry point's contract.
   it("ignores a heavy warm-up and still uses the real failure set", () => {
     const withWarmUp = proposeNextWeight({ ...base, sets: [set(12, 60, "failure"), set(5, 200, "warm_up", "kg", 2)] });
     expect(withWarmUp).toEqual(proposeNextWeight({ ...base, sets: [set(12, 60, "failure")] }));
@@ -277,5 +281,37 @@ describe("heaviestSet", () => {
   it("accepts zero-rep sets", () => {
     const only = { reps: 0, weight: kg(10) };
     expect(heaviestSet([only], "total", bar)).toBe(only);
+  });
+});
+
+describe("representativeSet", () => {
+  const bar = DEFAULT_BAR_WEIGHT;
+  const row = (reps: number, value: number, setType: SetType, unit: Unit = "kg") => ({
+    reps,
+    weight: { value, unit },
+    setType,
+  });
+
+  it("prefers the working set over a warm-up with the same weight and more reps", () => {
+    const warmUp = row(15, 20, "warm_up");
+    const working = row(10, 20, "normal");
+    expect(heaviestSet([warmUp, working], "total", bar)).toBe(warmUp);
+    expect(representativeSet([warmUp, working], "total", bar)).toBe(working);
+  });
+  it("returns undefined for warm-up-only or empty input", () => {
+    expect(representativeSet([row(15, 20, "warm_up")], "total", bar)).toBeUndefined();
+    expect(representativeSet([], "total", bar)).toBeUndefined();
+  });
+  it("counts failure sets as working sets", () => {
+    const failure = row(8, 60, "failure");
+    expect(representativeSet([row(10, 40, "normal"), failure], "total", bar)).toBe(failure);
+  });
+  it("compares per-side sets on total load across units", () => {
+    // Total load: 45 lb per side is about 40.8 kg of plates plus the bar, less than 25 kg per side (50 kg plus the bar).
+    const lbSide = row(5, 45, "normal", "lb");
+    const kgSide = row(5, 25, "normal", "kg");
+    expect(representativeSet([lbSide, kgSide], "per_side", bar)).toBe(kgSide);
+    // A heavier warm-up is still skipped.
+    expect(representativeSet([row(5, 100, "warm_up"), lbSide], "per_side", bar)).toBe(lbSide);
   });
 });

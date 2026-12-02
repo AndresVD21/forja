@@ -4,12 +4,11 @@
 
 import { Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { Switch } from "radix-ui";
 import { useId, useState } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
-import type { Unit } from "@forja/core";
+import { SET_TYPES, type SetType, type Unit } from "@forja/core";
 import { parseReps, previewConversion, type SetDraft, type UnitChangeMode } from "./draft";
 
 type Props = {
@@ -20,7 +19,7 @@ type Props = {
   perSide: boolean;
   /** True in the saved-workout editor: the footer note names "Save changes" instead of "Save workout". */
   editing: boolean;
-  onToFailureChange: (toFailure: boolean) => void;
+  onSetTypeChange: (setType: SetType) => void;
   onApplyUnit: (unit: Unit, mode: UnitChangeMode) => void;
   onDelete: () => void;
   onClose: () => void;
@@ -30,7 +29,7 @@ type Props = {
 
 /**
  * Rendered only while open, so closing it (Done, Escape) throws away the unit preview below: a preview is
- * never applied by dismissing. The failure switch edits the draft at once, so it survives closing.
+ * never applied by dismissing. Choosing a set type edits the draft at once, so it survives closing.
  */
 export function SetDetailsSheet({
   exerciseName,
@@ -38,7 +37,7 @@ export function SetDetailsSheet({
   set,
   perSide,
   editing,
-  onToFailureChange,
+  onSetTypeChange,
   onApplyUnit,
   onDelete,
   onClose,
@@ -46,8 +45,7 @@ export function SetDetailsSheet({
 }: Props) {
   const t = useTranslations("Entry");
   const format = useFormatter();
-  const failureLabelId = useId();
-  const failureHelpId = useId();
+  const typeGroupId = useId();
   const unitGroupId = useId();
 
   // The unit the user picked but has not applied yet. null = no preview open.
@@ -125,29 +123,20 @@ export function SetDetailsSheet({
       <div className="flex flex-col gap-4">
         <p className="rounded-xl border border-field px-3 py-2 text-lg font-semibold tabular-nums">{summary}</p>
 
-        {/* To failure: a real switch (role="switch", Space toggles). It edits the draft right away. */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p id={failureLabelId} className="text-lg font-semibold">
-              {t("sheet.toFailure")}
-            </p>
-            <p id={failureHelpId} className="text-base text-muted">
-              {t("sheet.toFailureHelp")}
-            </p>
-          </div>
-          <Switch.Root
-            checked={set.toFailure}
-            onCheckedChange={onToFailureChange}
-            aria-labelledby={failureLabelId}
-            aria-describedby={failureHelpId}
-            // The button is the full 44 px target; the drawn track inside it is smaller.
-            className="group flex h-11 w-14 shrink-0 items-center justify-center rounded-full"
-          >
-            <span className="flex h-7 w-12 items-center rounded-full border border-field bg-surface p-0.5 group-data-[state=checked]:border-accent group-data-[state=checked]:bg-accent">
-              <Switch.Thumb className="block size-5 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-6 data-[state=checked]:bg-accent-ink" />
-            </span>
-          </Switch.Root>
-        </div>
+        {/* Set type: native radios (arrow keys and roles for free). Choosing edits the draft right away. */}
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-lg font-semibold">{t("sheet.typeHeading")}</legend>
+          {SET_TYPES.map((type) => (
+            <TypeChoice
+              key={type}
+              name={typeGroupId}
+              checked={set.setType === type}
+              onSelect={() => onSetTypeChange(type)}
+              title={t(TYPE_TITLES[type])}
+              help={t(TYPE_HELP[type])}
+            />
+          ))}
+        </fieldset>
 
         <hr className="border-line" />
 
@@ -202,6 +191,32 @@ export function SetDetailsSheet({
         )}
       </div>
     </BottomSheet>
+  );
+}
+
+// Written out (not built from the type name) so the message keys stay visible to a search and to the type checker.
+const TYPE_TITLES = { warm_up: "sheet.typeWarmUp", normal: "sheet.typeNormal", failure: "sheet.typeFailure" } as const;
+const TYPE_HELP = { warm_up: "sheet.typeWarmUpHelp", normal: "sheet.typeNormalHelp", failure: "sheet.typeFailureHelp" } as const;
+
+function TypeChoice({ name, checked, onSelect, title, help }: { name: string; checked: boolean; onSelect: () => void; title: string; help: string }) {
+  const id = useId();
+  return (
+    // Same pattern as UnitChoice: the whole card is the label (44 px+), the name is the title, the help describes.
+    <label className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 ${checked ? "border-accent" : "border-field"}`}>
+      <input
+        type="radio"
+        name={name}
+        checked={checked}
+        onChange={onSelect}
+        aria-labelledby={`${id}-title`}
+        aria-describedby={`${id}-help`}
+        className="mt-1 size-5 shrink-0 accent-accent"
+      />
+      <span className="flex min-w-0 flex-col">
+        <span id={`${id}-title`} className="text-lg font-semibold">{title}</span>
+        <span id={`${id}-help`} className="text-base text-muted">{help}</span>
+      </span>
+    </label>
   );
 }
 

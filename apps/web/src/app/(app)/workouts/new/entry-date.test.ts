@@ -53,7 +53,7 @@ describe("draftHasInput", () => {
     expect(draftHasInput({ trainingDayId: "", exercises: [{ ...card, text: "   ", note: " " }] })).toBe(false);
   });
 
-  it("is true for a weight, reps or the failure flag on a set", () => {
+  it("is true for a weight, reps or a non-Normal type on a set", () => {
     const [card] = blank().exercises;
     const withSet = (patch: object) => ({
       trainingDayId: "",
@@ -61,7 +61,8 @@ describe("draftHasInput", () => {
     });
     expect(draftHasInput(withSet({ weight: "20" }))).toBe(true);
     expect(draftHasInput(withSet({ reps: "10" }))).toBe(true);
-    expect(draftHasInput(withSet({ toFailure: true }))).toBe(true);
+    expect(draftHasInput(withSet({ setType: "failure" }))).toBe(true);
+    expect(draftHasInput(withSet({ setType: "warm_up" }))).toBe(true);
   });
 
   it("is true when a second card was added", () => {

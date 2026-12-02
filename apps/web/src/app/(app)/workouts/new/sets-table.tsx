@@ -2,19 +2,20 @@
 // Client Component: the inputs are controlled by the form's draft state (typing updates it), and the table
 // keeps a little UI state of its own (which row's sheet is open, the screen-reader announcement, focus moves).
 
-import { Ellipsis, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { FieldError, invalidFieldClasses } from "@/components/field-error";
-import { IconButton } from "@/components/icon-button";
+import { SetNumberMark } from "@/components/set-number-mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   addSet,
   applySetUnit,
+  clearFailureMarks,
   deleteSet,
   lastDeleted,
-  setAllFailure,
+  markWorkingSetsToFailure,
   undoDelete,
   updateSet,
   type ExerciseDraft,
@@ -39,8 +40,8 @@ const inputClasses =
   "h-11 w-full rounded-xl border border-field bg-surface px-3 text-base tabular-nums text-ink placeholder:text-muted " +
   invalidFieldClasses;
 
-// Set number, weight, reps, "…" button. The number column grows downward for the Failure badge.
-const columns = "grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1fr)_2.75rem]";
+// Set number (a button, with its type marker), weight, reps.
+const columns = "grid-cols-[3.75rem_minmax(0,1fr)_minmax(0,1fr)]";
 
 export function SetsTable({ draft, exerciseName, perSide, editing, problems, disabled, onChange }: Props) {
   const t = useTranslations("Entry");
@@ -51,20 +52,20 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
   // Which row's sheet is open, by key (an array index would point at the wrong row after a delete).
   const [openKey, setOpenKey] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const moreButtons = useRef(new Map<number, HTMLButtonElement>());
+  const numberButtons = useRef(new Map<number, HTMLButtonElement>());
   const undoButton = useRef<HTMLButtonElement>(null);
-  // Where focus goes when the sheet closes: Undo after a delete, otherwise back to the row's "…".
+  // Where focus goes when the sheet closes: Undo after a delete, otherwise back to the row's set number.
   const focusUndoOnClose = useRef(false);
-  const openerKey = useRef<number | null>(null); // the row whose "…" opened the sheet
-  const focusMoreAfterUndo = useRef<number | null>(null);
+  const openerKey = useRef<number | null>(null); // the row whose set number opened the sheet
+  const focusNumberAfterUndo = useRef<number | null>(null);
 
   // After Undo the restored row exists only once React has rendered it, hence an effect (it runs when the
   // number of deleted rows changes). A ref, not state: remembering where to focus must not cause a render.
   const deletedCount = draft.deleted.length;
   useEffect(() => {
-    if (focusMoreAfterUndo.current === null) return;
-    moreButtons.current.get(focusMoreAfterUndo.current)?.focus();
-    focusMoreAfterUndo.current = null;
+    if (focusNumberAfterUndo.current === null) return;
+    numberButtons.current.get(focusNumberAfterUndo.current)?.focus();
+    focusNumberAfterUndo.current = null;
   }, [deletedCount]);
 
   function closeSheet() {
@@ -79,7 +80,7 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
       focusUndoOnClose.current = false;
       undoButton.current?.focus();
     } else if (openerKey.current !== null) {
-      moreButtons.current.get(openerKey.current)?.focus();
+      numberButtons.current.get(openerKey.current)?.focus();
     }
   }
 
@@ -97,12 +98,14 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
     const next = undoDelete(draft);
     onChange(next);
     setAnnouncement(t("announceRestored", { number: next.sets.findIndex((set) => set.key === restored.key) + 1 }));
-    focusMoreAfterUndo.current = restored.key;
+    focusNumberAfterUndo.current = restored.key;
   }
 
-  function markAll(toFailure: boolean) {
-    onChange(setAllFailure(draft, toFailure));
-    setAnnouncement(t(toFailure ? "announceMarked" : "announceCleared", { count: sets.length }));
+  // Announce how many rows really changed (warm-ups and already-right rows do not count).
+  function bulk(change: (draft: ExerciseDraft) => { draft: ExerciseDraft; changed: number }, message: "announceMarked" | "announceCleared") {
+    const result = change(draft);
+    onChange(result.draft);
+    setAnnouncement(t(message, { count: result.changed }));
   }
 
   // The header may only name a unit when every row uses it; with mixed rows each value shows its own unit.
@@ -121,10 +124,10 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
   return (
     <div className="flex flex-col">
       <div className="flex flex-col gap-2 pb-3">
-        <Button variant="outline" fullWidth disabled={disabled} aria-label={t("markAllFailureFor", { exercise: exerciseName })} onClick={() => markAll(true)}>
-          {t("markAllFailure")}
+        <Button variant="outline" fullWidth disabled={disabled} aria-label={t("markWorkingFailureFor", { exercise: exerciseName })} onClick={() => bulk(markWorkingSetsToFailure, "announceMarked")}>
+          {t("markWorkingFailure")}
         </Button>
-        <Button variant="outline" fullWidth disabled={disabled} aria-label={t("clearFailureFor", { exercise: exerciseName })} onClick={() => markAll(false)}>
+        <Button variant="outline" fullWidth disabled={disabled} aria-label={t("clearFailureFor", { exercise: exerciseName })} onClick={() => bulk(clearFailureMarks, "announceCleared")}>
           {t("clearFailure")}
         </Button>
       </div>
@@ -137,32 +140,39 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
         <span className="min-w-0 break-words">{t("colSet")}</span>
         <span className="min-w-0 break-words">{weightHeader}</span>
         <span className="min-w-0 break-words">{t("colReps")}</span>
-        <span aria-hidden />
       </div>
       {sets.map((set, index) => {
         const number = index + 1;
         const unitDescriptionId = `${baseId}-unit-${set.key}`;
-        const badgeId = `${baseId}-badge-${set.key}`;
         const problemId = `${baseId}-problem-${set.key}`;
         return (
           <div key={set.key} className="border-b border-line py-2">
             <div className={cn("grid items-center gap-2", columns)}>
-              <div className="flex flex-col items-start gap-1">
-                <span className="text-lg font-semibold tabular-nums">{number}</span>
-                {/* Plain text, not a control: the flag is edited in the row's sheet or with the bulk buttons. */}
-                {set.toFailure && (
-                  <span id={badgeId} className="rounded-md border border-field px-1.5 text-xs font-semibold leading-5">
-                    {t("failureBadge")}
-                  </span>
-                )}
-              </div>
+              {/* The number is the way into the details sheet (type, unit, delete). Its name carries the type. */}
+              <button
+                type="button"
+                ref={(element) => {
+                  if (element) numberButtons.current.set(set.key, element);
+                  else numberButtons.current.delete(set.key);
+                }}
+                aria-label={t("setNumberFor", { number, exercise: exerciseName, type: t(`setTypeName.${set.setType}`) })}
+                aria-haspopup="dialog"
+                disabled={disabled}
+                onClick={() => {
+                  openerKey.current = set.key;
+                  setOpenKey(set.key);
+                }}
+                className="inline-flex size-fit rounded-xl disabled:opacity-60"
+              >
+                <SetNumberMark number={number} setType={set.setType} marker={set.setType === "normal" ? null : t(`setTypeMarker.${set.setType}`)} />
+              </button>
               <div className="relative">
                 <input
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
                   aria-label={t("setWeight", { number })}
-                  aria-describedby={[unitDescriptionId, set.toFailure && badgeId, problems[index] && problemId].filter(Boolean).join(" ") || undefined}
+                  aria-describedby={[unitDescriptionId, problems[index] && problemId].filter(Boolean).join(" ") || undefined}
                   aria-invalid={problems[index] ? true : undefined}
                   value={set.weight}
                   onChange={(event) => onChange(updateSet(draft, set.key, { weight: event.target.value }))}
@@ -183,29 +193,13 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
                 inputMode="numeric"
                 autoComplete="off"
                 aria-label={t("setReps", { number })}
-                aria-describedby={[set.toFailure && badgeId, problems[index] && problemId].filter(Boolean).join(" ") || undefined}
+                aria-describedby={[problems[index] && problemId].filter(Boolean).join(" ") || undefined}
                 aria-invalid={problems[index] ? true : undefined}
                 value={set.reps}
                 onChange={(event) => onChange(updateSet(draft, set.key, { reps: event.target.value }))}
                 placeholder="–"
                 className={inputClasses}
               />
-              <IconButton
-                ref={(element) => {
-                  if (element) moreButtons.current.set(set.key, element);
-                  else moreButtons.current.delete(set.key);
-                }}
-                label={t("setMoreFor", { number, exercise: exerciseName })}
-                aria-haspopup="dialog"
-                disabled={disabled}
-                onClick={() => {
-                  openerKey.current = set.key;
-                  setOpenKey(set.key);
-                }}
-                className="border border-field bg-surface"
-              >
-                <Ellipsis aria-hidden />
-              </IconButton>
             </div>
             {problems[index] && (
               <FieldError id={problemId} className="mt-1">
@@ -239,7 +233,7 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
           set={openSet}
           perSide={perSide}
           editing={editing}
-          onToFailureChange={(toFailure) => onChange(updateSet(draft, openSet.key, { toFailure }))}
+          onSetTypeChange={(setType) => onChange(updateSet(draft, openSet.key, { setType }))}
           onApplyUnit={(unit, mode) => onChange(applySetUnit(draft, openSet.key, unit, mode, locale))}
           onDelete={() => handleDelete(openSet.key)}
           onClose={closeSheet}

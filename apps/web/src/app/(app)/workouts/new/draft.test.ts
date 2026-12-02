@@ -14,7 +14,8 @@ import {
   formatDecimalInput,
   previewConversion,
   readSet,
-  setAllFailure,
+  markWorkingSetsToFailure,
+  clearFailureMarks,
   toSaveExercises,
   undoDelete,
   updateSet,
@@ -25,7 +26,7 @@ import type { EntryExercise } from "@/server/queries";
 
 /** A set row with the given fields; keys do not matter for the single-row tests. */
 function row(fields: Partial<SetDraft>): SetDraft {
-  return { key: 1, weight: "", reps: "", unit: "kg", toFailure: false, ...fields };
+  return { key: 1, weight: "", reps: "", unit: "kg", setType: "normal", ...fields };
 }
 
 /** An exercise with these rows (keys 1, 2, 3...), as the form would hold it. */
@@ -62,12 +63,14 @@ describe("readSet", () => {
     expect(readSet(row({ weight: "22,5", reps: "10", unit: "lb" }))).toEqual({
       weight: { value: 22.5, unit: "lb" },
       reps: 10,
-      toFailure: false,
+      setType: "normal",
     });
   });
-  it("keeps the failure flag, but a flag alone does not make a row saveable", () => {
-    expect(readSet(row({ toFailure: true }))).toBe("empty");
-    expect(readSet(row({ weight: "20", reps: "5", toFailure: true }))).toMatchObject({ toFailure: true });
+  it("keeps the set type, but a type alone does not make a row saveable", () => {
+    for (const setType of ["warm_up", "failure"] as const) {
+      expect(readSet(row({ setType }))).toBe("empty");
+      expect(readSet(row({ weight: "20", reps: "5", setType }))).toMatchObject({ setType });
+    }
   });
 });
 
@@ -107,21 +110,21 @@ describe("matching", () => {
 });
 
 describe("checkExercise and toSaveExercises", () => {
-  it("needs an exercise and at least one set, skips empty rows and sends the real failure flags", () => {
+  it("needs an exercise and at least one set, skips empty rows and sends each row's set type", () => {
     const draft = newExercise(1);
     expect(checkExercise(draft)).toMatchObject({ name: "nameEmpty", noSets: true });
     draft.exerciseId = bench.id;
     draft.text = "Bench Press";
-    draft.sets[1] = { ...draft.sets[1], weight: "20", reps: "10", toFailure: true };
+    draft.sets[1] = { ...draft.sets[1], weight: "20", reps: "10", setType: "failure" };
     expect(checkExercise(draft)).toEqual({ sets: {} });
     expect(toSaveExercises([draft])).toEqual([
-      { exerciseId: bench.id, note: null, sets: [{ weight: { value: 20, unit: "kg" }, reps: 10, toFailure: true }] },
+      { exerciseId: bench.id, note: null, sets: [{ weight: { value: 20, unit: "kg" }, reps: 10, setType: "failure" }] },
     ]);
   });
   it("does not send row keys", () => {
     const draft = { ...newExercise(1), exerciseId: bench.id };
     draft.sets[0] = { ...draft.sets[0], weight: "20", reps: "10" };
-    expect(Object.keys(toSaveExercises([draft])[0].sets[0]).sort()).toEqual(["reps", "toFailure", "weight"]);
+    expect(Object.keys(toSaveExercises([draft])[0].sets[0]).sort()).toEqual(["reps", "setType", "weight"]);
   });
 });
 
@@ -151,30 +154,42 @@ describe("row keys", () => {
     draft = addSet(deleteSet(draft, 4));
     expect(draft.sets.map((s) => s.key)).toEqual([1, 2, 3, 5]);
   });
-  it("adds rows unmarked, in the card's unit", () => {
-    const marked = setAllFailure({ ...newExercise(1), unit: "lb" }, true);
+  it("adds rows as Normal, in the card's unit", () => {
+    const { draft: marked } = markWorkingSetsToFailure({ ...newExercise(1), unit: "lb" });
     const added = addSet(marked).sets.at(-1);
-    expect(added).toMatchObject({ toFailure: false, unit: "lb", weight: "", reps: "" });
+    expect(added).toMatchObject({ setType: "normal", unit: "lb", weight: "", reps: "" });
   });
 });
 
-describe("setAllFailure", () => {
-  it("marks and clears the current rows, blank ones included, without touching values", () => {
-    const draft = exerciseWith({ weight: "20,5", reps: "8", unit: "lb" }, {});
-    const marked = setAllFailure(draft, true);
-    expect(marked.sets.map((s) => s.toFailure)).toEqual([true, true]);
+describe("markWorkingSetsToFailure and clearFailureMarks", () => {
+  it("marks Normal rows (blank ones too), leaves warm-ups alone and counts what changed", () => {
+    const draft = exerciseWith({ weight: "20,5", reps: "8", unit: "lb" }, { setType: "warm_up" }, {}, { setType: "failure" });
+    const { draft: marked, changed } = markWorkingSetsToFailure(draft);
+    expect(marked.sets.map((s) => s.setType)).toEqual(["failure", "warm_up", "failure", "failure"]);
     expect(marked.sets[0]).toMatchObject({ weight: "20,5", reps: "8", unit: "lb" });
-    expect(setAllFailure(marked, false).sets.map((s) => s.toFailure)).toEqual([false, false]);
+    expect(changed).toBe(2);
+  });
+  it("clears Failure rows to Normal, leaves warm-ups alone and counts what changed", () => {
+    const draft = exerciseWith({ setType: "failure" }, { setType: "warm_up" }, { setType: "failure" }, {});
+    const { draft: cleared, changed } = clearFailureMarks(draft);
+    expect(cleared.sets.map((s) => s.setType)).toEqual(["normal", "warm_up", "normal", "normal"]);
+    expect(changed).toBe(2);
+  });
+  it("reports 0 and returns the same draft when nothing applies", () => {
+    const draft = exerciseWith({ setType: "warm_up" }, { setType: "failure" });
+    expect(markWorkingSetsToFailure(draft)).toEqual({ draft, changed: 0 });
+    const normal = exerciseWith({}, { setType: "warm_up" });
+    expect(clearFailureMarks(normal).changed).toBe(0);
   });
   it("leaves deleted snapshots alone", () => {
-    const draft = setAllFailure(deleteSet(exerciseWith({}, {}), 1), true);
-    expect(draft.deleted[0].set.toFailure).toBe(false);
+    const { draft } = markWorkingSetsToFailure(deleteSet(exerciseWith({}, {}), 1));
+    expect(draft.deleted[0].set.setType).toBe("normal");
   });
 });
 
 describe("deleteSet and undoDelete", () => {
   it("restores the most recent deletion first, at its position, with its own values", () => {
-    const draft = exerciseWith({ weight: "10" }, { weight: "20,", toFailure: true, unit: "lb" }, { weight: "30" }, { weight: "40" });
+    const draft = exerciseWith({ weight: "10" }, { weight: "20,", setType: "warm_up", unit: "lb" }, { weight: "30" }, { weight: "40" });
     const afterTwo = deleteSet(deleteSet(draft, 2), 4);
     expect(afterTwo.sets.map((s) => s.key)).toEqual([1, 3]);
     expect(afterTwo.deleted.map((d) => d.position)).toEqual([1, 2]);
@@ -184,7 +199,7 @@ describe("deleteSet and undoDelete", () => {
     expect(once.sets.map((s) => s.key)).toEqual([1, 3, 4]);
     const twice = undoDelete(once);
     expect(twice.sets.map((s) => s.key)).toEqual([1, 2, 3, 4]);
-    expect(twice.sets[1]).toEqual({ key: 2, weight: "20,", reps: "", unit: "lb", toFailure: true });
+    expect(twice.sets[1]).toEqual({ key: 2, weight: "20,", reps: "", unit: "lb", setType: "warm_up" });
     expect(twice.deleted).toEqual([]);
     expect(undoDelete(twice)).toBe(twice);
   });
@@ -214,9 +229,9 @@ describe("applySetUnit", () => {
     expect(applySetUnit(exerciseWith({ weight: "22," }), 1, "lb", "keep", "en").sets[0]).toMatchObject({ weight: "22,", unit: "lb" });
   });
   it("converts to the nearest 0.01 and touches only that row, reps and flag", () => {
-    const draft = exerciseWith({ weight: "20", reps: "8", toFailure: true }, { weight: "20" });
+    const draft = exerciseWith({ weight: "20", reps: "8", setType: "failure" }, { weight: "20" });
     const changed = applySetUnit(draft, 1, "lb", "convert", "en");
-    expect(changed.sets[0]).toMatchObject({ weight: "44.09", unit: "lb", reps: "8", toFailure: true });
+    expect(changed.sets[0]).toMatchObject({ weight: "44.09", unit: "lb", reps: "8", setType: "failure" });
     expect(changed.sets[1]).toEqual(draft.sets[1]);
     expect(changed.unit).toBe(draft.unit);
   });

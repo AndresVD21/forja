@@ -1,6 +1,6 @@
 // The form's draft (what the user has typed so far) and the pure helpers that work on it. No React here, so
 // it is easy to read and to test. Weight rules (limits, decimals) come from @forja/core.
-import { WeightSchema, convertWeightExactly, normalizeName, type Unit } from "@forja/core";
+import { WeightSchema, convertWeightExactly, normalizeName, type SetType, type Unit } from "@forja/core";
 import type { EntryExercise } from "@/server/queries";
 
 export const DEFAULT_SET_COUNT = 4; // the owner always does 4
@@ -10,7 +10,7 @@ export const DEFAULT_SET_COUNT = 4; // the owner always does 4
  * `key` identifies the row inside its exercise (React key, open sheet, undo history, focus). It is draft-only:
  * never sent to the server, never a position in the array (positions change when rows are deleted).
  */
-export type SetDraft = { key: number; weight: string; reps: string; unit: Unit; toFailure: boolean };
+export type SetDraft = { key: number; weight: string; reps: string; unit: Unit; setType: SetType };
 
 /** A row removed with "Delete set", kept so Undo can put it back where it was. */
 export type DeletedSet = { set: SetDraft; position: number };
@@ -33,7 +33,7 @@ export type ExerciseDraft = {
 };
 
 export function newSet(key: number, unit: Unit): SetDraft {
-  return { key, weight: "", reps: "", unit, toFailure: false };
+  return { key, weight: "", reps: "", unit, setType: "normal" };
 }
 
 export function newExercise(key: number): ExerciseDraft {
@@ -49,7 +49,7 @@ export function newExercise(key: number): ExerciseDraft {
   };
 }
 
-/** Add set: always a fresh row, never marked to failure, in the card's current unit. */
+/** Add set: always a fresh Normal row, in the card's current unit. */
 export function addSet(draft: ExerciseDraft): ExerciseDraft {
   return { ...draft, sets: [...draft.sets, newSet(draft.nextSetKey, draft.unit)], nextSetKey: draft.nextSetKey + 1 };
 }
@@ -68,14 +68,30 @@ export function changeUnit(draft: ExerciseDraft, unit: Unit): ExerciseDraft {
   };
 }
 
-// ---- Set details: failure marks, per-set unit, delete and undo ----------------------------------------------
+// ---- Set details: set type, per-set unit, delete and undo ----------------------------------------------
 
 /**
- * "Mark all sets to failure" / "Clear failure marks": one-shot, for the rows listed right now (blank ones
- * included). Values and units stay; rows added later start unmarked; deleted snapshots are not touched.
+ * "Mark working sets to failure": Normal rows become Failure (blank ones included, so the type is ready when
+ * the numbers arrive). Warm-up rows and everything else stay. `changed` is how many rows actually changed, for
+ * the screen-reader announcement. Deleted snapshots are not touched.
  */
-export function setAllFailure(draft: ExerciseDraft, toFailure: boolean): ExerciseDraft {
-  return { ...draft, sets: draft.sets.map((set) => ({ ...set, toFailure })) };
+export function markWorkingSetsToFailure(draft: ExerciseDraft): { draft: ExerciseDraft; changed: number } {
+  return retype(draft, "normal", "failure");
+}
+
+/** "Clear failure marks": Failure rows become Normal. Warm-up rows stay warm-up. */
+export function clearFailureMarks(draft: ExerciseDraft): { draft: ExerciseDraft; changed: number } {
+  return retype(draft, "failure", "normal");
+}
+
+function retype(draft: ExerciseDraft, from: SetType, to: SetType): { draft: ExerciseDraft; changed: number } {
+  let changed = 0;
+  const sets = draft.sets.map((set) => {
+    if (set.setType !== from) return set;
+    changed += 1;
+    return { ...set, setType: to };
+  });
+  return { draft: changed === 0 ? draft : { ...draft, sets }, changed };
 }
 
 /** Remove a row and remember it (with its position) for Undo. An unknown key changes nothing. */
@@ -95,7 +111,7 @@ export function lastDeleted(draft: ExerciseDraft): SetDraft | undefined {
 }
 
 /**
- * Put the most recently deleted row back at the position it had, with its own key, text, unit and flag. The
+ * Put the most recently deleted row back at the position it had, with its own key, text, unit and set type. The
  * position is clamped because rows may have been deleted or added since; other rows are not touched.
  */
 export function undoDelete(draft: ExerciseDraft): ExerciseDraft {
@@ -128,7 +144,7 @@ export function previewConversion(set: SetDraft, to: Unit): ConvertPreview {
 /**
  * Change one row's unit. A blank weight just changes unit. With a weight, "keep" relabels it (the typed text
  * stays exactly as typed, comma or half-typed included) and "convert" replaces it with the converted number.
- * Reps and the failure flag are untouched; the same unit, or a conversion that is not possible, does nothing.
+ * Reps and the set type are untouched; the same unit, or a conversion that is not possible, does nothing.
  */
 export function applySetUnit(draft: ExerciseDraft, key: number, unit: Unit, mode: UnitChangeMode, locale: string): ExerciseDraft {
   const set = draft.sets.find((s) => s.key === key);
@@ -164,7 +180,7 @@ export function parseReps(text: string): number | null {
 }
 
 export type SetProblem = "incomplete" | "invalid";
-export type ParsedSet = { weight: { value: number; unit: Unit }; reps: number; toFailure: boolean };
+export type ParsedSet = { weight: { value: number; unit: Unit }; reps: number; setType: SetType };
 
 /** "empty" rows are skipped on save; anything else is either a usable set or a problem to show. */
 export function readSet(set: SetDraft): "empty" | SetProblem | ParsedSet {
@@ -177,7 +193,7 @@ export function readSet(set: SetDraft): "empty" | SetProblem | ParsedSet {
   if (value === null || reps === null || reps > 1000) return "invalid";
   // Core's schema owns the limits (0..9999.99, two decimals).
   const weight = WeightSchema.safeParse({ value, unit: set.unit });
-  return weight.success ? { weight: weight.data, reps, toFailure: set.toFailure } : "invalid";
+  return weight.success ? { weight: weight.data, reps, setType: set.setType } : "invalid";
 }
 
 /** Which exercise the typed text names, if exactly one: its name in either language or an alias (rule 12). */
@@ -263,6 +279,6 @@ export function toSaveExercises(drafts: ExerciseDraft[]) {
       .map(readSet)
       .filter((set): set is ParsedSet => typeof set === "object")
       // Weights are sent exactly as entered (value + unit); per side stays per side. The row key is not sent.
-      .map((set) => ({ weight: set.weight, reps: set.reps, toFailure: set.toFailure })),
+      .map((set) => ({ weight: set.weight, reps: set.reps, setType: set.setType })),
   }));
 }

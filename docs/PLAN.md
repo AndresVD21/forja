@@ -187,7 +187,7 @@ Scope and page designs: [decision 0004](decisions/0004-m3-page-designs.md) (desi
 - [x] Dumbbell exercises: "Entered weight" wording ([decision 0010](decisions/0010-dumbbell-weight-copy.md))
 - [x] Gyms are one shared list, named "SmartFit …"; anyone can add a missing gym ([decision 0011](decisions/0011-shared-gyms.md))
 - [ ] Exercises and Settings tabs, gym and training-day management, manual theme switch, activity entry
-- [ ] Compact workout layout ([decision 0012](decisions/0012-compact-workout-layout.md))
+- [x] Compact workout layout ([decision 0012](decisions/0012-compact-workout-layout.md))
 - [x] Workout set types, expand release: warm-up / normal / to failure on each set, migration 0005 with a sync trigger ([decision 0013](decisions/0013-workout-set-types.md))
 - [ ] Workout set types, contract release: a hand-written migration drops the `workout_sets_sync_set_type` trigger, its function, then `workout_sets.to_failure`, in that order. Ship it only after the expand release has been live long enough that no one needs to roll back past it (*backend-dev*)
 - [ ] Routines and opt-in catalogue sharing ([decision 0014](decisions/0014-routines-and-catalogue-suggestions.md))

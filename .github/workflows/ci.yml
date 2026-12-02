@@ -26,10 +26,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  # Reads the Playwright version from the lockfile, so the e2e container below always matches the installed
+  # @playwright/test: the browsers in the image are built for one exact version.
+  playwright-version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: pnpm-lock.yaml
+          sparse-checkout-cone-mode: false
+      - id: read
+        run: echo "version=$(grep -m1 "^  '@playwright/test@" pnpm-lock.yaml | sed -E "s/.*@([0-9.]+)':.*/\1/")" >> "$GITHUB_OUTPUT"
+
   # Runs the app's dev server against a throwaway local database (PGlite), so no secrets are needed.
+  # Inside Microsoft's Playwright image, which already holds Chromium and the OS libraries and fonts it needs.
+  # Installing those with `playwright install --with-deps` downloaded them from Ubuntu's mirrors on every run,
+  # and a mirror outage (2026-12-01) failed the job before any test ran.
   e2e:
+    needs: playwright-version
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      # Chromium uses shared memory heavily; Docker's default 64 MB can crash it (Playwright's Docker guide).
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4 # version comes from "packageManager" in package.json
@@ -38,15 +60,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Read the Playwright version from the lockfile so the browser cache key changes when Playwright is upgraded.
-      - id: playwright-version
-        run: echo "version=$(grep -m1 "^  '@playwright/test@" pnpm-lock.yaml | sed -E "s/.*@([0-9.]+)':.*/\1/")" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
-      # --with-deps installs the OS libraries Chromium needs; these are not cached, so this step stays slow-ish.
-      - run: pnpm --filter @forja/e2e exec playwright install --with-deps chromium
       - run: pnpm --filter @forja/e2e test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()

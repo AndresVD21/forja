@@ -4,7 +4,7 @@
 //  - a "use server" file turns EVERY export into a public endpoint, so a function that takes `userId` as a
 //    parameter must never live there: a browser could call it with someone else's id.
 import "server-only";
-import { IsoDateSchema, WeightSchema, type Unit } from "@forja/core";
+import { IsoDateSchema, SetTypeSchema, WeightSchema, setTypeFromLegacyFlag, type SetType, type Unit } from "@forja/core";
 import { createRepositories, NotFoundError, StaleWriteError, type Database, type LastFor } from "@forja/db";
 import { z } from "zod";
 import { describeError } from "./safe-log";
@@ -21,12 +21,21 @@ export type ReadErrorCode = "signed_out" | "invalid_input" | "not_found" | "serv
 
 const Note = z.string().trim().max(2000).nullish();
 
-const SetInput = z.object({
-  reps: z.number().int().min(0).max(1000),
-  // Core's WeightSchema: 0..9999.99, at most 2 decimals. The unit is per set, so kg and lb can be mixed.
-  weight: WeightSchema,
-  toFailure: z.boolean().default(false),
-});
+const SetInput = z
+  .object({
+    reps: z.number().int().min(0).max(1000),
+    // Core's WeightSchema: 0..9999.99, at most 2 decimals. The unit is per set, so kg and lb can be mixed.
+    weight: WeightSchema,
+    setType: SetTypeSchema.optional(),
+    // ROLLOUT ONLY (decision 0013): a page loaded from the previous build still sends `toFailure` and no `setType`.
+    // Removed with the legacy column in the contract release.
+    toFailure: z.boolean().optional(),
+  })
+  .transform(({ toFailure, setType, ...set }) => ({
+    ...set,
+    // The new field wins; else the old flag; else a normal set. The old flag never reaches the repository.
+    setType: setType ?? (toFailure === undefined ? "normal" : setTypeFromLegacyFlag(toFailure)),
+  }));
 
 export const SaveWorkoutInput = z.object({
   performedOn: IsoDateSchema,
@@ -45,7 +54,7 @@ export const SaveWorkoutInput = z.object({
     .min(1)
     .max(100),
 });
-/** What the client sends (before defaults are applied: `toFailure` may be left out). */
+/** What the client sends (before defaults are applied: `setType` may be left out, see SetInput). */
 export type SaveWorkoutInput = z.input<typeof SaveWorkoutInput>;
 
 export type SaveWorkoutResult = { ok: true; workoutId: string; performedOn: string } | ActionError;
@@ -152,7 +161,7 @@ export type LastTime =
       locationMatched: boolean;
       locationName: string;
       performedOn: string;
-      sets: { reps: number; weight: { value: number; unit: Unit }; toFailure: boolean }[];
+      sets: { reps: number; weight: { value: number; unit: Unit }; setType: SetType }[];
     }
   | {
       source: "reference";
@@ -185,7 +194,7 @@ function toLastTime(last: LastFor): LastTime {
       locationMatched: last.locationMatched,
       locationName: last.locationName,
       performedOn: last.performedOn,
-      sets: last.sets.map((s) => ({ reps: s.reps, weight: s.weight, toFailure: s.toFailure })),
+      sets: last.sets.map((s) => ({ reps: s.reps, weight: s.weight, setType: s.setType })),
     };
   }
   return {

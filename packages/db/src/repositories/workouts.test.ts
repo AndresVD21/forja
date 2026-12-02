@@ -23,18 +23,18 @@ describe("workouts", () => {
         {
           exerciseId: pressId,
           sets: [
-            { reps: 12, weight: kg(22.5), toFailure: false },
-            { reps: 11, weight: kg(22.5), toFailure: false },
-            { reps: 9, weight: kg(22.5), toFailure: true },
+            { reps: 12, weight: kg(22.5), setType: "normal" },
+            { reps: 11, weight: kg(22.5), setType: "normal" },
+            { reps: 9, weight: kg(22.5), setType: "failure" },
           ],
         },
       ],
     });
     const loaded = await t.repos.workouts.getById(t.userA, created.id);
     expect(loaded.exercises[0]?.sets).toEqual([
-      { setNumber: 1, reps: 12, weight: kg(22.5), toFailure: false },
-      { setNumber: 2, reps: 11, weight: kg(22.5), toFailure: false },
-      { setNumber: 3, reps: 9, weight: kg(22.5), toFailure: true },
+      { setNumber: 1, reps: 12, weight: kg(22.5), setType: "normal" },
+      { setNumber: 2, reps: 11, weight: kg(22.5), setType: "normal" },
+      { setNumber: 3, reps: 9, weight: kg(22.5), setType: "failure" },
     ]);
     const [rows] = await t.db.select({ n: count() }).from(workoutSets);
     expect(rows?.n).toBe(3);
@@ -61,8 +61,8 @@ describe("workouts", () => {
           {
             exerciseId: pressId,
             sets: [
-              { reps: 10, weight: kg(20), toFailure: false },
-              { reps: -1, weight: kg(20), toFailure: false }, // violates workout_sets_reps_nonnegative
+              { reps: 10, weight: kg(20), setType: "normal" },
+              { reps: -1, weight: kg(20), setType: "normal" }, // violates workout_sets_reps_nonnegative
             ],
           },
         ],
@@ -92,7 +92,7 @@ describe("workouts", () => {
     await expectNotFound(
       t.repos.workouts.create(t.userB, {
         locationId: bLocation, performedOn: "2026-08-02",
-        exercises: [{ exerciseId: exercise.id, sets: [{ reps: 8, weight: { value: 10, unit: "kg" }, toFailure: false }] }],
+        exercises: [{ exerciseId: exercise.id, sets: [{ reps: 8, weight: { value: 10, unit: "kg" }, setType: "normal" }] }],
       }),
       "exercise",
     );

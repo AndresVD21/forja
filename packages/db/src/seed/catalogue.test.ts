@@ -66,7 +66,7 @@ describe("migrations and catalogue seed", () => {
       .returning();
     const insert = db
       .insert(workoutSets)
-      .values({ workoutExerciseId: we!.id, setNumber: 1, reps: 5, weight: -1, unit: "kg" });
+      .values({ workoutExerciseId: we!.id, setNumber: 1, reps: 5, weight: -1, unit: "kg", setType: "normal" });
     await expect(insert).rejects.toSatisfy(failedWith("workout_sets_weight_nonnegative"));
   });
 });

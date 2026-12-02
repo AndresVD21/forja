@@ -1,5 +1,5 @@
 import type { SetLog, Weight } from "@forja/core";
-import { and, asc, desc, eq, exists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, ne, sql } from "drizzle-orm";
 import type { Database } from "../client";
 import { locations, referenceWeights, workoutExercises, workoutSets, workouts } from "../schema";
 import { requireExercises, requireLocation, toSetLog, toWeight } from "./shared";
@@ -27,8 +27,8 @@ export type LastFor =
 
 /**
  * The most recent workout containing the exercise, optionally restricted to one location.
- * Only workout exercises that have at least one set count: "last time" must have something to show
- * (workouts.create refuses empty exercises, this is the second line of defence).
+ * Only workout exercises that have at least one working (non warm-up) set count: "last time" must have something
+ * to show (workouts.create refuses empty exercises, this is the second line of defence).
  */
 async function latestWorkout(db: Database, userId: string, exerciseId: string, locationId?: string) {
   const [row] = await db
@@ -45,8 +45,13 @@ async function latestWorkout(db: Database, userId: string, exerciseId: string, l
       and(
         eq(workouts.userId, userId),
         eq(workoutExercises.exerciseId, exerciseId),
+        // A WORKING set is needed (not a warm-up): a workout with only warm-ups must not displace the last
+        // eligible working sets (decision 0013). The lookup then falls through to the next rule.
         exists(
-          db.select({ one: sql`1` }).from(workoutSets).where(eq(workoutSets.workoutExerciseId, workoutExercises.id)),
+          db
+            .select({ one: sql`1` })
+            .from(workoutSets)
+            .where(and(eq(workoutSets.workoutExerciseId, workoutExercises.id), ne(workoutSets.setType, "warm_up"))),
         ),
         locationId === undefined ? undefined : eq(workouts.locationId, locationId),
       ),
@@ -60,7 +65,7 @@ async function latestWorkout(db: Database, userId: string, exerciseId: string, l
 }
 
 export function historyRepository(db: Database) {
-  /** The sets of one workout exercise, as a LastFor. */
+  /** ALL sets of one workout exercise (warm-ups included, each with its setType; the UI filters), as a LastFor. */
   async function workoutResult(workout: NonNullable<Awaited<ReturnType<typeof latestWorkout>>>, locationMatched: boolean): Promise<LastFor> {
     const sets = await db
       .select()

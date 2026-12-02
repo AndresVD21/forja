@@ -1,7 +1,7 @@
 import "server-only";
 // The saved workout for the detail page and the editor. `loadWorkoutDetail` takes the database and user
 // explicitly (tests call it without a session); `getWorkoutDetail` in ./index.ts supplies them.
-import type { LoadMode, Unit, Weight } from "@forja/core";
+import type { LoadMode, SetType, Unit, Weight } from "@forja/core";
 import { createRepositories, NotFoundError, type Database } from "@forja/db";
 import { z } from "zod";
 
@@ -22,7 +22,7 @@ export type WorkoutDetailView = {
     defaultUnit: Unit;
     barWeight: Weight | null;
     note: string | null;
-    sets: { setNumber: number; reps: number; weight: Weight; toFailure: boolean }[];
+    sets: { setNumber: number; reps: number; weight: Weight; setType: SetType }[];
   }[];
 };
 
@@ -67,7 +67,7 @@ export async function loadWorkoutDetail(db: Database, userId: string, id: string
         defaultUnit: exercise.defaultUnit,
         barWeight: exercise.barWeight,
         note: e.note,
-        sets: e.sets.map((s) => ({ setNumber: s.setNumber, reps: s.reps, weight: s.weight, toFailure: s.toFailure })),
+        sets: e.sets.map((s) => ({ setNumber: s.setNumber, reps: s.reps, weight: s.weight, setType: s.setType })),
       };
     }),
   };

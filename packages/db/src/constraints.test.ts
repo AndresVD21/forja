@@ -22,7 +22,7 @@ beforeAll(async () => {
 });
 
 const set = (over: Partial<typeof workoutSets.$inferInsert> = {}) =>
-  t.db.insert(workoutSets).values({ workoutExerciseId, setNumber: 1, reps: 10, weight: 20, unit: "kg", ...over });
+  t.db.insert(workoutSets).values({ workoutExerciseId, setNumber: 1, reps: 10, weight: 20, unit: "kg", setType: "normal", ...over });
 
 describe("workout_sets", () => {
   it("accepts a valid set, including 0 reps and 0 weight", async () => {

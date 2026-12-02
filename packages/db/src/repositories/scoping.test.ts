@@ -10,7 +10,7 @@ let b: Awaited<ReturnType<typeof buildUserWorld>>;
 let aWorkoutId: string;
 let aActivityId: string;
 
-const oneSet = [{ reps: 10, weight: kg(20), toFailure: false }];
+const oneSet = [{ reps: 10, weight: kg(20), setType: "normal" as const }];
 
 beforeAll(async () => {
   t = await setup();

@@ -1,4 +1,4 @@
-import type { SetLog, Weight } from "@forja/core";
+import type { SetLog, SetType, Weight } from "@forja/core";
 import { and, asc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import type { Database } from "../client";
 import { workoutExercises, workoutSets, workouts } from "../schema";
@@ -15,7 +15,7 @@ export type WorkoutInput = {
     exerciseId: string;
     note?: string | null;
     /** One entry per set, in the order performed. set_number is assigned from the position (rule 5). */
-    sets: { reps: number; weight: Weight; toFailure: boolean }[];
+    sets: { reps: number; weight: Weight; setType: SetType }[];
   }[];
 };
 
@@ -91,7 +91,7 @@ async function insertExercises(db: Database, workoutId: string, items: WorkoutIn
         reps: set.reps,
         weight: set.weight.value,
         unit: set.weight.unit,
-        toFailure: set.toFailure,
+        setType: set.setType,
       })),
     );
   }

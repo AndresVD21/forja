@@ -14,7 +14,7 @@ beforeAll(async () => {
   gymA = (await t.repos.locations.findOrCreate(t.userA, "Hacienda")).id;
   const gymB = (await t.repos.locations.findOrCreate(t.userB, "Secret gym")).id;
   const dayA = await t.repos.trainingDays.create(t.userA, { name: "Pecho", catalogKey: "chest" });
-  const sets = [{ reps: 10, weight: { value: 50, unit: "kg" as const }, toFailure: false }];
+  const sets = [{ reps: 10, weight: { value: 50, unit: "kg" as const }, setType: "normal" }];
   const log = (userId: string, locationId: string, performedOn: string, trainingDayId?: string) =>
     saveWorkoutFor(t.db, userId, "2026-12-31", {
       performedOn, locationId, trainingDayId,

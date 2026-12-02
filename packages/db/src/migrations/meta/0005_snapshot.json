@@ -1759,13 +1759,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "to_failure": {
-          "name": "to_failure",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",

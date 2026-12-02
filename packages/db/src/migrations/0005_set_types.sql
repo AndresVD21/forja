@@ -1,3 +1,7 @@
+-- NOTE for the contract release: the snapshot (meta/0005_snapshot.json) intentionally omits workout_sets.to_failure
+-- (see the comment on workoutSets in schema/training.ts), and drizzle-kit does not track the trigger. So the contract
+-- migration must be hand-written (drizzle-kit `generate --custom`): DROP TRIGGER, DROP FUNCTION, then DROP COLUMN,
+-- in that order (the trigger function reads the column).
 -- Set types (decision 0013), EXPAND release: workout_sets gets one `set_type` (warm_up | normal | failure) next to the
 -- old to_failure boolean. The generated structure is kept; the data and trigger steps are hand-written.
 -- Vercel runs this migration BEFORE the new app serves traffic, and Instant Rollback can bring the old app back, so

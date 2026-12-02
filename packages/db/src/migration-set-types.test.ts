@@ -3,7 +3,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { setup } from "./repositories/test-utils";
 
 const folder = fileURLToPath(new URL("./migrations", import.meta.url));
 const files = readdirSync(folder).filter((f) => f.endsWith(".sql")).sort();
@@ -117,6 +119,34 @@ describe("the set_type / to_failure sync trigger", () => {
     expect(await sets(pg)).toEqual([{ set_number: 1, set_type: "failure", to_failure: true }]);
     await pg.exec(`update workout_sets set set_type = 'warm_up'`);
     expect(await sets(pg)).toEqual([{ set_number: 1, set_type: "warm_up", to_failure: false }]);
+  });
+
+  it("an UPDATE that changes both columns: set_type wins", async () => {
+    const pg = await migrated();
+    await insertOld(pg, 1, false);
+    await pg.exec(`update workout_sets set set_type = 'warm_up', to_failure = true`);
+    expect(await sets(pg)).toEqual([{ set_number: 1, set_type: "warm_up", to_failure: false }]);
+    await pg.exec(`update workout_sets set set_type = 'failure', to_failure = false`);
+    expect(await sets(pg)).toEqual([{ set_number: 1, set_type: "failure", to_failure: true }]);
+  });
+
+  it("a Failure set created through the repository reads back with to_failure = true (what the old build sees after a rollback)", async () => {
+    const t = await setup();
+    const locationId = (await t.repos.locations.findOrCreate(t.userA, "Gym")).id;
+    await t.repos.workouts.create(t.userA, {
+      locationId, performedOn: "2026-03-01",
+      exercises: [{ exerciseId: await t.exerciseId("incline-barbell-press"), sets: [
+        { reps: 10, weight: { value: 20, unit: "kg" }, setType: "normal" },
+        { reps: 8, weight: { value: 20, unit: "kg" }, setType: "failure" },
+        { reps: 12, weight: { value: 10, unit: "kg" }, setType: "warm_up" },
+      ] }],
+    });
+    const rows = (await t.db.execute(sql`select set_type, to_failure from workout_sets order by set_number`)) as { rows: unknown[] };
+    expect(rows.rows).toEqual([
+      { set_type: "normal", to_failure: false },
+      { set_type: "failure", to_failure: true },
+      { set_type: "warm_up", to_failure: false },
+    ]);
   });
 
   it("set_type is NOT NULL for good", async () => {

@@ -47,6 +47,7 @@ async function latestWorkout(db: Database, userId: string, exerciseId: string, l
         eq(workoutExercises.exerciseId, exerciseId),
         // A WORKING set is needed (not a warm-up): a workout with only warm-ups must not displace the last
         // eligible working sets (decision 0013). The lookup then falls through to the next rule.
+        // `ne(setType, "warm_up")` mirrors core's isWorkingSet and must stay in step with it.
         exists(
           db
             .select({ one: sql`1` })

@@ -229,9 +229,11 @@ export const workoutSets = pgTable(
     // warm_up | normal | failure (decision 0013). Deliberately NO default: a default would hide from the sync trigger
     // that an old app version left the column out.
     setType: setTypeEnum("set_type").notNull(),
-    // DEPRECATED: owned by the sync trigger from migration 0005, which keeps it equal to (set_type = 'failure') while
-    // old and new app versions overlap. New code never reads or writes it; the contract release drops it.
-    toFailure: boolean("to_failure").notNull().default(false),
+    // The database still has a to_failure column on this table, on purpose and NOT declared here. It exists only for
+    // the previous build and for a rollback: it keeps its DB default (false) and the sync trigger from migration 0005
+    // sets it from set_type on every write. Because Drizzle does not know it, this build never names it in SQL (insert
+    // and select list every declared column), so the contract release can drop the trigger, the function and the
+    // column (by hand, see 0005_set_types.sql) without breaking this build.
     createdAt: createdAt(),
   },
   (t) => [

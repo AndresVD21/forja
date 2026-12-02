@@ -86,6 +86,19 @@ describe("history.lastFor fallback order", () => {
     });
   });
 
+  it("a warm-up-only workout at this gym does not hide this gym's reference weight, which beats a workout at another gym (rule 2)", async () => {
+    // Pasoancho: a real workout (other gym relative to Mall) exists elsewhere; here only a warm-up and a reference.
+    const gym = (await t.repos.locations.findOrCreate(t.userA, "Unicentro")).id;
+    await t.repos.workouts.create(t.userA, {
+      locationId: gym, performedOn: "2026-06-01",
+      exercises: [{ exerciseId: pressId, sets: [{ reps: 12, weight: kg(10), setType: "warm_up" }] }],
+    });
+    await t.repos.referenceWeights.upsert(t.userA, { exerciseId: pressId, locationId: gym, weight: kg(32.5) });
+    expect(await t.repos.history.lastFor(t.userA, pressId, gym)).toMatchObject({
+      source: "reference", locationMatched: true, locationName: "Unicentro", weight: kg(32.5),
+    });
+  });
+
   it("still returns the warm-ups inside an eligible workout", async () => {
     await t.repos.workouts.create(t.userA, {
       locationId: mall, performedOn: "2026-05-01",

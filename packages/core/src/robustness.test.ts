@@ -9,7 +9,7 @@ const failureSet = (value: number, reps: number): SetLog => ({
   setNumber: 1,
   reps,
   weight: { value, unit: "kg" },
-  toFailure: true,
+  setType: "failure",
 });
 
 const base: ProposalInput = {
@@ -85,7 +85,7 @@ describe("robustness probes", () => {
     // 135 lb x 8: 1RM 171 lb; next 6 reps: 171/1.2 = 142.5 lb = 64.64 kg; floor to 2.5 -> 62.5 kg
     const r = proposeNextWeight({
       ...base,
-      sets: [{ setNumber: 1, reps: 8, weight: { value: 135, unit: "lb" }, toFailure: true }],
+      sets: [{ setNumber: 1, reps: 8, weight: { value: 135, unit: "lb" }, setType: "failure" }],
       currentWeight: { value: 60, unit: "kg" },
       nextTargetReps: 6,
       weightStep: 2.5,

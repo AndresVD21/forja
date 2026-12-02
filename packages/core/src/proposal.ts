@@ -1,5 +1,5 @@
 import { toPerSideLoad, toTotalLoad } from "./barbell";
-import type { SetLog } from "./set-log";
+import { workingSets, type SetLog } from "./set-log";
 import { convertWeight, roundDownToStep, roundToNearestStep, weightToKg, type LoadMode, type Weight } from "./weight";
 
 /** Epley: 1RM = weight * (1 + reps / 30). */
@@ -20,7 +20,7 @@ export function bestFailureSet(sets: readonly SetLog[]): SetLog | undefined {
   let best: SetLog | undefined;
   let bestOneRepMax = -Infinity;
   for (const set of sets) {
-    if (!set.toFailure || set.reps <= 0) continue;
+    if (set.setType !== "failure" || set.reps <= 0) continue;
     const oneRepMax = estimateOneRepMax(weightToKg(set.weight), set.reps);
     if (oneRepMax > bestOneRepMax) {
       best = set;
@@ -137,10 +137,13 @@ export const percentageProposal: ProposalStrategy = (input) =>
   );
 
 export function proposeNextWeight(input: ProposalInput): { weight: Weight; method: "epley" | "percentage" } {
+  // Drop warm-ups once, here, so neither strategy can mistake a light ramp-up set for working weight.
+  // A warm-up-only input then behaves exactly like "no sets".
+  const working = { ...input, sets: workingSets(input.sets) };
   // Only *whether* a failure set exists matters here, not which one is best. Comparing per-side
   // numbers as recorded is therefore harmless; epleyProposal re-picks the best set on total load.
-  if (bestFailureSet(input.sets) !== undefined) {
-    return { weight: epleyProposal(input), method: "epley" };
+  if (bestFailureSet(working.sets) !== undefined) {
+    return { weight: epleyProposal(working), method: "epley" };
   }
-  return { weight: percentageProposal(input), method: "percentage" };
+  return { weight: percentageProposal(working), method: "percentage" };
 }

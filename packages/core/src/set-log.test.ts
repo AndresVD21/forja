@@ -28,7 +28,7 @@ describe("set types", () => {
     expect(SetTypeSchema.safeParse("drop").success).toBe(false);
   });
   it("SetLogSchema rejects the legacy toFailure flag without a setType", () => {
-    const { setType: _omit, ...legacy } = { ...ok, toFailure: true };
+    const legacy = { setNumber: 1, reps: 10, weight: ok.weight, toFailure: true };
     expect(SetLogSchema.safeParse(legacy).success).toBe(false);
   });
   it("isWorkingSet is false only for warm-ups", () => {

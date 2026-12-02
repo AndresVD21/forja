@@ -76,7 +76,7 @@
 }
 
 /*
- * The Save bar on the entry page is pinned to the bottom (about 5rem tall, more when it shows a message). Without
+ * The Save bar on the entry page is pinned to the bottom (about 4rem tall, more when it shows a message). Without
  * this, focusing a field near the bottom lets the browser scroll it flush with the edge, under the bar.
  */
 html {
@@ -105,19 +105,18 @@ body {
  * Workout type scale (decision 0012). Three named sizes so the workout pages agree and nobody types a magic
  * number: page titles 24 px, exercise names 18 px, column labels and secondary text 14 px. Editable inputs stay
  * at 16 px (text-base) because iOS Safari zooms into anything smaller. rem, not px, so browser text zoom works.
+ *
+ * These are @theme font-size tokens, not @utility blocks: tailwind-merge (used by cn()) knows `text-<token>` is a
+ * font size only if lib/utils.ts lists it, and only tokens (not utilities) give `text-meta` a plain size.
  */
-@utility text-page-title {
-  font-size: 1.5rem;
-  line-height: 1.25;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-@utility text-item-title {
-  font-size: 1.125rem;
-  line-height: 1.3;
-  font-weight: 700;
-}
-@utility text-meta {
-  font-size: 0.875rem;
-  line-height: 1.25;
+@theme {
+  --text-page-title: 1.5rem;
+  --text-page-title--line-height: 1.25;
+  --text-page-title--font-weight: 700;
+  --text-page-title--letter-spacing: -0.025em;
+  --text-item-title: 1.125rem;
+  --text-item-title--line-height: 1.3;
+  --text-item-title--font-weight: 700;
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.25;
 }

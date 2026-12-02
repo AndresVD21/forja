@@ -334,7 +334,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
           <Button
             ref={cancelButton}
             variant="outline"
-            className="h-11 self-start"
+            className="min-h-11 self-start"
             disabled={saving}
             onClick={handleCancel}
           >

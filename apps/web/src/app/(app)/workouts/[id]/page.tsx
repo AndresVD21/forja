@@ -119,7 +119,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
           <h2 id="workout-notes" className="text-item-title">
             {t("notes")}
           </h2>
-          <p className="whitespace-pre-wrap break-words text-muted">{workout.notes}</p>
+          <p className="whitespace-pre-wrap break-words text-meta text-muted">{workout.notes}</p>
         </section>
       )}
     </div>

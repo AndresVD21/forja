@@ -119,7 +119,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
         {announcement}
       </p>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <span className="text-meta font-medium">{perSide ? t("plateLabel") : t("weightLabel")}</span>
         <SegmentedControl<Unit>
           label={perSide ? t("plateLabel") : t("weightLabel")}

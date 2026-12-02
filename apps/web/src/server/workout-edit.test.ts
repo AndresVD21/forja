@@ -11,7 +11,7 @@ let gymA2: string;
 let gymB: string;
 let dayA: string;
 
-const set = (reps: number, value: number, unit: "kg" | "lb" = "kg", toFailure = false) => ({ reps, weight: { value, unit }, toFailure });
+const set = (reps: number, value: number, unit: "kg" | "lb" = "kg", setType: "warm_up" | "normal" | "failure" = "normal") => ({ reps, weight: { value, unit }, setType });
 
 // A fresh database per test: every test edits and deletes, so none may depend on another's leftovers.
 beforeEach(async () => {
@@ -28,7 +28,7 @@ const body = () => ({
   trainingDayId: dayA,
   notes: "felt good",
   exercises: [
-    { exerciseId: t.barbell.id, note: "slow", sets: [set(10, 20), set(8, 22.5, "kg", true)] },
+    { exerciseId: t.barbell.id, note: "slow", sets: [set(10, 20), set(8, 22.5, "kg", "failure")] },
     { exerciseId: t.machine.id, sets: [set(12, 100, "lb")] },
   ],
 });
@@ -52,7 +52,7 @@ describe("updateWorkout", () => {
       id, expectedVersion: 1,
       performedOn: "2026-11-18", locationId: gymA2, trainingDayId: null, notes: "edited",
       exercises: [
-        { exerciseId: t.machine.id, sets: [set(5, 50, "lb", true), set(6, 45.5, "kg")] },
+        { exerciseId: t.machine.id, sets: [set(5, 50, "lb", "failure"), set(6, 45.5, "kg")] },
         { exerciseId: t.barbell.id, note: "per side", sets: [set(3, 12.5)] },
       ],
     });
@@ -62,8 +62,8 @@ describe("updateWorkout", () => {
     expect(after).toMatchObject({ id, planWeekId: before.planWeekId, locationId: gymA2, trainingDayId: null, notes: "edited", version: 2 });
     expect(after.exercises.map((e) => e.exerciseId)).toEqual([t.machine.id, t.barbell.id]);
     expect(after.exercises[0]!.sets).toEqual([
-      { setNumber: 1, reps: 5, weight: { value: 50, unit: "lb" }, toFailure: true },
-      { setNumber: 2, reps: 6, weight: { value: 45.5, unit: "kg" }, toFailure: false },
+      { setNumber: 1, reps: 5, weight: { value: 50, unit: "lb" }, setType: "failure" },
+      { setNumber: 2, reps: 6, weight: { value: 45.5, unit: "kg" }, setType: "normal" },
     ]);
     expect(after.exercises[1]!.note).toBe("per side");
     expect(after.exercises[1]!.sets[0]!.weight).toEqual({ value: 12.5, unit: "kg" }); // per side, untouched
@@ -117,7 +117,7 @@ describe("updateWorkout", () => {
     await expect(
       t.repos.workouts.update(t.userA, id, 1, {
         performedOn: "2026-11-01", locationId: gymA2,
-        exercises: [{ exerciseId: t.machine.id, sets: [{ reps: -1, weight: { value: 1, unit: "kg" }, toFailure: false }] }],
+        exercises: [{ exerciseId: t.machine.id, sets: [{ reps: -1, weight: { value: 1, unit: "kg" }, setType: "normal" }] }],
       }),
     ).rejects.toThrow();
     expect(await snapshot(t.userA, id)).toEqual(before);
@@ -196,7 +196,7 @@ describe("loadWorkoutDetail", () => {
     });
     expect(detail!.exercises.map((e) => e.exerciseId)).toEqual([t.barbell.id, t.machine.id]);
     expect(detail!.exercises[0]).toMatchObject({ loadMode: "per_side", nameEn: t.barbell.nameEn, nameEs: t.barbell.nameEs, note: "slow", barWeight: t.barbell.barWeight });
-    expect(detail!.exercises[0]!.sets[1]).toEqual({ setNumber: 2, reps: 8, weight: { value: 22.5, unit: "kg" }, toFailure: true });
+    expect(detail!.exercises[0]!.sets[1]).toEqual({ setNumber: 2, reps: 8, weight: { value: 22.5, unit: "kg" }, setType: "failure" });
     expect(detail!.exercises[1]!.sets[0]!.weight).toEqual({ value: 100, unit: "lb" });
   });
 

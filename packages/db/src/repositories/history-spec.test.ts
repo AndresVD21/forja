@@ -21,7 +21,7 @@ beforeEach(async () => {
 const log = (locationId: string, performedOn: string, exerciseId: string, weights: number[], unit: "kg" | "lb" = "kg") =>
   t.repos.workouts.create(t.userA, {
     locationId, performedOn,
-    exercises: [{ exerciseId, sets: weights.map((w, i) => ({ reps: 10 - i, weight: { value: w, unit }, toFailure: false })) }],
+    exercises: [{ exerciseId, sets: weights.map((w, i) => ({ reps: 10 - i, weight: { value: w, unit }, setType: "normal" })) }],
   });
 const ref = (exerciseId: string, locationId: string | null, value: number, unit: "kg" | "lb" = "kg") =>
   t.repos.referenceWeights.upsert(t.userA, { exerciseId, locationId, weight: { value, unit }, note: `ref ${value}` });

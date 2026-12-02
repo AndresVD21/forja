@@ -18,7 +18,7 @@ beforeAll(async () => {
 const input = (reps: number) => ({
   locationId: gym,
   performedOn: "2026-11-20",
-  exercises: [{ exerciseId: pressId, sets: [{ reps, weight: { value: 20, unit: "kg" as const }, toFailure: false }] }],
+  exercises: [{ exerciseId: pressId, sets: [{ reps, weight: { value: 20, unit: "kg" as const }, setType: "normal" as const }] }],
 });
 
 describe("workouts.update", () => {

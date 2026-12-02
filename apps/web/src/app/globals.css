@@ -19,6 +19,13 @@
   --accent: #2155d9;
   --accent-ink: #ffffff;
   --focus: #2155d9;
+  /* Set types (decision 0013). Text on its own tint is >= 6.6:1, edges >= 3.6:1, in both themes. */
+  --warmup: #fff3d1;
+  --warmup-ink: #7a3e00;
+  --warmup-line: #b86e00;
+  --failure: #fde8e8;
+  --failure-ink: #a31515;
+  --failure-line: #c62828;
   color-scheme: light;
 }
 
@@ -35,6 +42,12 @@
     --accent: #f4f4f5;
     --accent-ink: #111113;
     --focus: #f4f4f5;
+    --warmup: #3b2a05;
+    --warmup-ink: #fcd34d;
+    --warmup-line: #c08a10;
+    --failure: #431414;
+    --failure-ink: #fca5a5;
+    --failure-line: #d95b5b;
     color-scheme: dark;
   }
 }
@@ -52,6 +65,12 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-focus: var(--focus);
+  --color-warmup: var(--warmup);
+  --color-warmup-ink: var(--warmup-ink);
+  --color-warmup-line: var(--warmup-line);
+  --color-failure: var(--failure);
+  --color-failure-ink: var(--failure-ink);
+  --color-failure-line: var(--failure-line);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

@@ -25,7 +25,9 @@ describe("migrations", () => {
       const result = (await db.execute(
         sql`select column_name from information_schema.columns where table_schema = 'public' and table_name = ${name}`,
       )) as { rows: { column_name: string }[] };
-      const inDb = result.rows.map((r) => r.column_name).sort();
+      // workout_sets.to_failure is deliberately undeclared (decision 0013, expand release): it is only for the previous
+      // build and a rollback, and the contract release drops it. Nothing else may differ.
+      const inDb = result.rows.map((r) => r.column_name).filter((c) => !(name === "workout_sets" && c === "to_failure")).sort();
       const declared = Object.values(getTableColumns(table)).map((c) => c.name).sort();
       expect(inDb, name).toEqual(declared);
     }

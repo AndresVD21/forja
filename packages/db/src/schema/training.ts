@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, date, index, integer, pgTable, text, unique, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import { createdAt, id, planStatusEnum, proposalStrategyEnum, unitEnum, weightNumber } from "./common";
+import { createdAt, id, planStatusEnum, proposalStrategyEnum, setTypeEnum, unitEnum, weightNumber } from "./common";
 import { exercises } from "./exercises";
 import { users } from "./users";
 
@@ -226,7 +226,14 @@ export const workoutSets = pgTable(
     // Stored as entered; plates on one side for per_side exercises (rule 4).
     weight: weightNumber("weight").notNull(),
     unit: unitEnum("unit").notNull(),
-    toFailure: boolean("to_failure").notNull().default(false),
+    // warm_up | normal | failure (decision 0013). Deliberately NO default: a default would hide from the sync trigger
+    // that an old app version left the column out.
+    setType: setTypeEnum("set_type").notNull(),
+    // The database still has a to_failure column on this table, on purpose and NOT declared here. It exists only for
+    // the previous build and for a rollback: it keeps its DB default (false) and the sync trigger from migration 0005
+    // sets it from set_type on every write. Because Drizzle does not know it, this build never names it in SQL (insert
+    // and select list every declared column), so the contract release can drop the trigger, the function and the
+    // column (by hand, see 0005_set_types.sql) without breaking this build.
     createdAt: createdAt(),
   },
   (t) => [

@@ -92,13 +92,13 @@ describe("createExercise", () => {
 });
 
 describe("set details survive the save path", () => {
-  it("keeps each set's toFailure and unit through save, read-back and getLastTime", async () => {
+  it("keeps each set's type and unit through save, read-back and getLastTime", async () => {
     const gym = (await t.repos.locations.findOrCreate(t.userA, "Details gym")).id;
     const sets = [
-      { reps: 10, weight: { value: 20, unit: "kg" }, toFailure: false },
-      { reps: 8, weight: { value: 45, unit: "lb" }, toFailure: true },
-      { reps: 6, weight: { value: 22.5, unit: "kg" }, toFailure: true },
-      { reps: 12, weight: { value: 50, unit: "lb" }, toFailure: false },
+      { reps: 10, weight: { value: 20, unit: "kg" }, setType: "normal" },
+      { reps: 8, weight: { value: 45, unit: "lb" }, setType: "failure" },
+      { reps: 6, weight: { value: 22.5, unit: "kg" }, setType: "failure" },
+      { reps: 12, weight: { value: 50, unit: "lb" }, setType: "normal" },
     ];
     const saved = await saveWorkoutFor(t.db, t.userA, "2026-11-21", {
       performedOn: "2026-11-21", locationId: gym, exercises: [{ exerciseId: t.machine.id, sets }],
@@ -106,7 +106,7 @@ describe("set details survive the save path", () => {
     expect(saved.ok).toBe(true);
     if (!saved.ok) return;
     const back = await t.repos.workouts.getById(t.userA, saved.workoutId);
-    expect(back.exercises[0]!.sets.map((s) => ({ reps: s.reps, weight: s.weight, toFailure: s.toFailure }))).toEqual(sets);
+    expect(back.exercises[0]!.sets.map((s) => ({ reps: s.reps, weight: s.weight, setType: s.setType }))).toEqual(sets);
     const last = await getLastTimeFor(t.db, t.userA, { exerciseId: t.machine.id, locationId: gym });
     expect(last.ok && last.lastTime?.source === "workout" && last.lastTime.sets).toEqual(sets);
   });

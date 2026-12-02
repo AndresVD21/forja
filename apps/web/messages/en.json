@@ -91,12 +91,6 @@
     "referenceNote": "From your notes: {weight}",
     "referenceNoteElsewhere": "From your notes at {gym}: {weight}",
     "unnamedExercise": "Exercise {number}",
-    "failureBadge": "Failure",
-    "markAllFailure": "Mark all sets to failure",
-    "markAllFailureFor": "Mark all sets to failure for {exercise}",
-    "clearFailure": "Clear failure marks",
-    "clearFailureFor": "Clear failure marks for {exercise}",
-    "setMoreFor": "Set {number} details for {exercise}",
     "setUnitPerSide": "Unit: {unit}, plates on one side, bar not included",
     "setUnitTotal": "Unit: {unit}, entered weight",
     "setRemoved": "Set removed",
@@ -104,8 +98,6 @@
     "undoFor": "Undo set removal for {exercise}",
     "announceDeleted": "Set {number} removed. {count, plural, one {# removed set can be restored} other {# removed sets can be restored}}.",
     "announceRestored": "Removed set restored as set {number}.",
-    "announceMarked": "{count, plural, one {# set} other {# sets}} marked to failure.",
-    "announceCleared": "Failure marks cleared on {count, plural, one {# set} other {# sets}}.",
     "sheet": {
       "title": "Set {number}",
       "done": "Done",
@@ -113,8 +105,6 @@
       "noReps": "no reps yet",
       "reps": "{count, plural, one {# rep} other {# reps}}",
       "repsText": "{reps} reps",
-      "toFailure": "To failure",
-      "toFailureHelp": "No further full rep was possible.",
       "unitHeading": "Unit for this set",
       "unitHintFilled": "Changing units offers a choice before applying.",
       "unitHintBlank": "This set has no weight yet, so the unit changes right away.",
@@ -131,7 +121,14 @@
       "apply": "Apply unit change",
       "cancel": "Cancel unit change",
       "previewNote": "Workout is not saved yet.",
-      "draftNoteEdit": "Changes stay in this draft until Save changes."
+      "draftNoteEdit": "Changes stay in this draft until Save changes.",
+      "typeHeading": "Set type",
+      "typeWarmUp": "Warm-up",
+      "typeWarmUpHelp": "A lighter set to get ready. It stays in the workout but is ignored for last-time weights and progression.",
+      "typeNormal": "Normal",
+      "typeNormalHelp": "A regular working set.",
+      "typeFailure": "To failure",
+      "typeFailureHelp": "No further full rep was possible."
     },
     "useName": "Use “{name}”",
     "useNameHelp": "Save as a new exercise for future workouts",
@@ -244,7 +241,23 @@
       "signedOut": "You were signed out. Sign in again in another tab, then tap Add: what you typed is still here.",
       "added": "Added {name}.",
       "existing": "{name} was already in the list; it's selected."
-    }
+    },
+    "markWorkingFailure": "Mark working sets to failure",
+    "markWorkingFailureFor": "Mark working sets to failure for {exercise}",
+    "clearFailure": "Clear failure marks",
+    "clearFailureFor": "Clear failure marks for {exercise}",
+    "setNumberFor": "Set {number}, {exercise}, {type}",
+    "setTypeName": {
+      "warm_up": "warm-up",
+      "normal": "normal",
+      "failure": "to failure"
+    },
+    "setTypeMarker": {
+      "warm_up": "W",
+      "failure": "F"
+    },
+    "announceMarked": "{count, plural, =0 {No sets changed.} one {# set marked to failure.} other {# sets marked to failure.}}",
+    "announceCleared": "{count, plural, =0 {No sets changed.} one {Failure mark cleared on # set.} other {Failure marks cleared on # sets.}}"
   },
   "SignUp": {
     "title": "Create your account",
@@ -280,7 +293,6 @@
     "setsFor": "Sets for {exercise}",
     "weight": "{value} {unit}",
     "weightPerSide": "{value} {unit} / side",
-    "failure": "Failure",
     "deleteWorkout": "Delete workout",
     "deleteTitle": "Delete workout?",
     "deleteContext": "{hasName, select, yes {This will delete the {workout} workout on {date} and all its sets.} other {This will delete the workout on {date} and all its sets.}}",
@@ -297,6 +309,16 @@
     },
     "notFoundTitle": "Workout not found",
     "notFoundText": "It may have been deleted, or it does not exist.",
-    "workoutFallback": "Workout"
+    "workoutFallback": "Workout",
+    "setNumberLabel": "Set {number}, {type}",
+    "setTypeName": {
+      "warm_up": "Warm-up",
+      "normal": "Normal",
+      "failure": "To failure"
+    },
+    "setTypeMarker": {
+      "warm_up": "W",
+      "failure": "F"
+    }
   }
 }

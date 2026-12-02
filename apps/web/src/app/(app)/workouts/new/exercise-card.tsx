@@ -9,7 +9,7 @@ import { IconButton } from "@/components/icon-button";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { heaviestSet, type Unit } from "@forja/core";
+import { representativeSet, type Unit } from "@forja/core";
 import type { EntryExercise } from "@/server/queries";
 import type { LastTime } from "@/server/workout-actions";
 import type { CreateExerciseResult } from "@/server/exercise-actions";
@@ -238,7 +238,7 @@ function LastTimeLine({ lastTime, exercise }: { lastTime: LastTime; exercise: En
     // The set to beat is chosen by core on total load (bar included for per-side exercises), never by
     // comparing per-side numbers. The 0 kg bar is only a fallback for an exercise without one; it is unused
     // for total-load exercises.
-    const top = heaviestSet(lastTime.sets, exercise.loadMode, exercise.barWeight ?? { value: 0, unit: "kg" });
+    const top = representativeSet(lastTime.sets, exercise.loadMode, exercise.barWeight ?? { value: 0, unit: "kg" });
     if (!top) return null;
     const values = { weight: describe(top.weight), reps: top.reps };
     text = lastTime.locationMatched

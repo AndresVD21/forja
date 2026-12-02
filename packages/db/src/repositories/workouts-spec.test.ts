@@ -24,11 +24,11 @@ describe("rule 5: each set is a row", () => {
     const reps = [12, 11, 9, 8];
     const w = await t.repos.workouts.create(t.userA, {
       locationId: hacienda, performedOn: "2026-02-04",
-      exercises: [{ exerciseId: press, sets: reps.map((r, i) => ({ reps: r, weight: kg(27.5), toFailure: i === 3 })) }],
+      exercises: [{ exerciseId: press, sets: reps.map((r, i) => ({ reps: r, weight: kg(27.5), setType: i === 3 ? "failure" as const : "normal" as const })) }],
     });
     const rows = await t.db.select().from(workoutSets).orderBy(workoutSets.setNumber);
-    expect(rows.map((r) => [r.setNumber, r.reps, r.weight, r.unit, r.toFailure])).toEqual([
-      [1, 12, 27.5, "kg", false], [2, 11, 27.5, "kg", false], [3, 9, 27.5, "kg", false], [4, 8, 27.5, "kg", true],
+    expect(rows.map((r) => [r.setNumber, r.reps, r.weight, r.unit, r.setType])).toEqual([
+      [1, 12, 27.5, "kg", "normal"], [2, 11, 27.5, "kg", "normal"], [3, 9, 27.5, "kg", "normal"], [4, 8, 27.5, "kg", "failure"],
     ]);
     expect(w.exercises[0]!.sets.map((s) => s.reps)).toEqual([12, 11, 9, 8]);
   });
@@ -38,7 +38,7 @@ describe("rule 5: each set is a row", () => {
     const weights = [25, 27.5, 30, 30];
     const w = await t.repos.workouts.create(t.userA, {
       locationId: hacienda, performedOn: "2026-02-11",
-      exercises: [{ exerciseId: press, sets: weights.map((x) => ({ reps: 10, weight: kg(x), toFailure: false })) }],
+      exercises: [{ exerciseId: press, sets: weights.map((x) => ({ reps: 10, weight: kg(x), setType: "normal" })) }],
     });
     const back = await t.repos.workouts.getById(t.userA, w.id);
     expect(back.exercises[0]!.sets.map((s) => s.weight)).toEqual(weights.map(kg));
@@ -50,8 +50,8 @@ describe("rule 5: each set is a row", () => {
     const w = await t.repos.workouts.create(t.userA, {
       locationId: hacienda, performedOn: "2026-02-18",
       exercises: [
-        { exerciseId: press, note: "last two", sets: [{ reps: 10, weight: kg(20), toFailure: false }] },
-        { exerciseId: fly, sets: [{ reps: 12, weight: kg(45), toFailure: false }, { reps: 11, weight: kg(45), toFailure: false }] },
+        { exerciseId: press, note: "last two", sets: [{ reps: 10, weight: kg(20), setType: "normal" }] },
+        { exerciseId: fly, sets: [{ reps: 12, weight: kg(45), setType: "normal" }, { reps: 11, weight: kg(45), setType: "normal" }] },
       ],
     });
     const [first, second] = w.exercises;
@@ -63,7 +63,7 @@ describe("rule 5: each set is a row", () => {
     const before = await rowCounts();
     const w = await t.repos.workouts.create(t.userA, {
       locationId: hacienda, performedOn: "2026-02-25",
-      exercises: [{ exerciseId: await t.exerciseId("pec-fly"), sets: [{ reps: 8, weight: kg(10), toFailure: false }] }],
+      exercises: [{ exerciseId: await t.exerciseId("pec-fly"), sets: [{ reps: 8, weight: kg(10), setType: "normal" }] }],
     });
     await t.repos.workouts.delete(t.userA, w.id, w.version);
     expect(await rowCounts()).toEqual(before);
@@ -71,10 +71,10 @@ describe("rule 5: each set is a row", () => {
 });
 
 describe("rule 2: one transaction, nothing half-saved", () => {
-  const cases: [string, (n: number) => { reps: number; weight: ReturnType<typeof kg>; toFailure: boolean }][] = [
-    ["negative reps in the 3rd set of the 2nd exercise", (n) => ({ reps: n === 3 ? -1 : 10, weight: kg(20), toFailure: false })],
-    ["negative weight", (n) => ({ reps: 10, weight: kg(n === 3 ? -5 : 20), toFailure: false })],
-    ["weight above numeric(6,2) (10000)", (n) => ({ reps: 10, weight: kg(n === 3 ? 10000 : 20), toFailure: false })],
+  const cases: [string, (n: number) => { reps: number; weight: ReturnType<typeof kg>; setType: "warm_up" | "normal" | "failure" }][] = [
+    ["negative reps in the 3rd set of the 2nd exercise", (n) => ({ reps: n === 3 ? -1 : 10, weight: kg(20), setType: "normal" })],
+    ["negative weight", (n) => ({ reps: 10, weight: kg(n === 3 ? -5 : 20), setType: "normal" })],
+    ["weight above numeric(6,2) (10000)", (n) => ({ reps: 10, weight: kg(n === 3 ? 10000 : 20), setType: "normal" })],
   ];
   for (const [name, set] of cases) {
     it(`rolls back everything on ${name}`, async () => {
@@ -84,7 +84,7 @@ describe("rule 2: one transaction, nothing half-saved", () => {
         t.repos.workouts.create(t.userA, {
           locationId: hacienda, performedOn: "2026-03-01",
           exercises: [
-            { exerciseId: press, sets: [1, 2, 3, 4].map(() => ({ reps: 10, weight: kg(20), toFailure: false })) },
+            { exerciseId: press, sets: [1, 2, 3, 4].map(() => ({ reps: 10, weight: kg(20), setType: "normal" })) },
             { exerciseId: fly, sets: [1, 2, 3, 4].map(set) },
           ],
         }),
@@ -99,8 +99,8 @@ describe("rule 2: one transaction, nothing half-saved", () => {
       t.repos.workouts.create(t.userA, {
         locationId: hacienda, performedOn: "2026-03-02",
         exercises: [
-          { exerciseId: await t.exerciseId("pec-fly"), sets: [{ reps: 10, weight: kg(20), toFailure: false }] },
-          { exerciseId: "7c1f0a52-3b7e-4f5e-9d0a-5d3f9a1b2c3d", sets: [{ reps: 8, weight: kg(10), toFailure: false }] },
+          { exerciseId: await t.exerciseId("pec-fly"), sets: [{ reps: 10, weight: kg(20), setType: "normal" }] },
+          { exerciseId: "7c1f0a52-3b7e-4f5e-9d0a-5d3f9a1b2c3d", sets: [{ reps: 8, weight: kg(10), setType: "normal" }] },
         ],
       }),
     ).rejects.toThrow(/exercise not found/);
@@ -129,7 +129,7 @@ describe("rule 4: weights come back exactly as entered", () => {
   ])("%s", async (_name, weight) => {
     const w = await t.repos.workouts.create(t.userA, {
       locationId: hacienda, performedOn: "2026-04-01",
-      exercises: [{ exerciseId: await t.exerciseId("leg-press"), sets: [{ reps: 10, weight, toFailure: false }] }],
+      exercises: [{ exerciseId: await t.exerciseId("leg-press"), sets: [{ reps: 10, weight, setType: "normal" }] }],
     });
     const stored = await t.db.select().from(workoutSets).where(eq(workoutSets.workoutExerciseId, w.exercises[0]!.id));
     expect({ value: stored[0]!.weight, unit: stored[0]!.unit }).toEqual(weight);
@@ -140,7 +140,7 @@ describe("rule 4: weights come back exactly as entered", () => {
     const w = await t.repos.workouts.create(t.userA, {
       locationId: hacienda, performedOn: "2026-04-02",
       exercises: [{ exerciseId: await t.exerciseId("leg-press"), sets: [
-        { reps: 10, weight: kg(100), toFailure: false }, { reps: 10, weight: lb(220), toFailure: false },
+        { reps: 10, weight: kg(100), setType: "normal" }, { reps: 10, weight: lb(220), setType: "normal" },
       ] }],
     });
     expect(w.exercises[0]!.sets.map((s) => s.weight)).toEqual([kg(100), lb(220)]);

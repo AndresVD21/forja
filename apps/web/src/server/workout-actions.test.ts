@@ -18,13 +18,13 @@ beforeAll(async () => {
   dayA = (await t.repos.trainingDays.create(t.userA, { name: "Pecho" })).id;
 });
 
-const set = (reps: number, value: number, unit: "kg" | "lb" = "kg", toFailure = false) => ({ reps, weight: { value, unit }, toFailure });
+const set = (reps: number, value: number, unit: "kg" | "lb" = "kg", setType: "warm_up" | "normal" | "failure" = "normal") => ({ reps, weight: { value, unit }, setType });
 const valid = () => ({
   performedOn: TODAY,
   locationId: gymA,
   trainingDayId: dayA,
   exercises: [
-    { exerciseId: t.barbell.id, sets: [set(10, 20), set(8, 22.5), set(6, 25, "kg", true)] },
+    { exerciseId: t.barbell.id, sets: [set(10, 20), set(8, 22.5), set(6, 25, "kg", "failure")] },
     { exerciseId: t.machine.id, sets: [set(12, 100, "lb")] },
   ],
 });
@@ -39,17 +39,36 @@ describe("saveWorkout", () => {
     const sets = saved.exercises.flatMap((e) => e.sets);
     expect(sets).toHaveLength(4);
     expect(saved.exercises[0]!.sets[1]!.weight).toEqual({ value: 22.5, unit: "kg" });
-    expect(saved.exercises[0]!.sets[2]!.toFailure).toBe(true);
+    expect(saved.exercises[0]!.sets[2]!.setType).toBe("failure");
     expect(saved.exercises[1]!.sets[0]!.weight).toEqual({ value: 100, unit: "lb" });
     expect(saved.trainingDayId).toBe(dayA);
   });
 
-  it("toFailure defaults to false", async () => {
-    const input = valid();
-    const noFlag = { ...input, exercises: [{ exerciseId: t.machine.id, sets: [{ reps: 5, weight: { value: 10, unit: "kg" } }] }] };
-    const result = await saveWorkoutFor(t.db, t.userA, TODAY, noFlag);
+  const saveOneSet = async (extra: object) => {
+    const input = { ...valid(), exercises: [{ exerciseId: t.machine.id, sets: [{ reps: 5, weight: { value: 10, unit: "kg" }, ...extra }] }] };
+    const result = await saveWorkoutFor(t.db, t.userA, TODAY, input);
     expect(result.ok).toBe(true);
-    if (result.ok) expect((await t.repos.workouts.getById(t.userA, result.workoutId)).exercises[0]!.sets[0]!.toFailure).toBe(false);
+    if (!result.ok) throw new Error("save failed");
+    return (await t.repos.workouts.getById(t.userA, result.workoutId)).exercises[0]!.sets[0]!;
+  };
+
+  it("keeps all three set types", async () => {
+    for (const setType of ["warm_up", "normal", "failure"] as const) expect((await saveOneSet({ setType })).setType).toBe(setType);
+  });
+
+  it("setType defaults to normal", async () => {
+    expect((await saveOneSet({})).setType).toBe("normal");
+  });
+
+  it("a page from the previous build (legacy toFailure, no setType) still saves; setType wins when both come", async () => {
+    expect((await saveOneSet({ toFailure: true })).setType).toBe("failure");
+    expect((await saveOneSet({ toFailure: false })).setType).toBe("normal");
+    expect((await saveOneSet({ toFailure: true, setType: "warm_up" })).setType).toBe("warm_up");
+  });
+
+  it("rejects an unknown setType", async () => {
+    const bad = { ...valid(), exercises: [{ exerciseId: t.machine.id, sets: [{ reps: 5, weight: { value: 10, unit: "kg" }, setType: "drop" }] }] };
+    expect(await saveWorkoutFor(t.db, t.userA, TODAY, bad)).toEqual({ ok: false, error: "invalid_input" });
   });
 
   it("rejects an exercise with zero sets, no exercises, and a future date", async () => {

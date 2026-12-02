@@ -20,8 +20,8 @@ const workout: WorkoutDetailView = {
       barWeight: null,
       note: "Left arm first",
       sets: [
-        { setNumber: 1, reps: 10, weight: { value: 12, unit: "kg" }, toFailure: false },
-        { setNumber: 2, reps: 9, weight: { value: 22.5, unit: "lb" }, toFailure: true },
+        { setNumber: 1, reps: 10, weight: { value: 12, unit: "kg" }, setType: "normal" },
+        { setNumber: 2, reps: 9, weight: { value: 22.5, unit: "lb" }, setType: "failure" },
       ],
     },
     {
@@ -32,13 +32,13 @@ const workout: WorkoutDetailView = {
       defaultUnit: "kg",
       barWeight: { value: 20, unit: "kg" },
       note: null,
-      sets: [{ setNumber: 1, reps: 10, weight: { value: 20, unit: "kg" }, toFailure: false }],
+      sets: [{ setNumber: 1, reps: 10, weight: { value: 20, unit: "kg" }, setType: "normal" }],
     },
   ],
 };
 
 describe("savedWorkoutToDraft", () => {
-  it("keeps every saved value, each row's own unit and failure flag, with stable keys and no undo history", () => {
+  it("keeps every saved value, each row's own unit and set type, with stable keys and no undo history", () => {
     const { draft, notes, nextExerciseKey } = savedWorkoutToDraft(workout, "en");
     expect(draft).toMatchObject({ date: "2026-11-17", locationId: "loc", trainingDayId: "day" });
     expect(notes).toBe("Felt good");
@@ -46,10 +46,15 @@ describe("savedWorkoutToDraft", () => {
     const [curl, row] = draft.exercises;
     expect(curl).toMatchObject({ key: 1, text: "Hammer curl", exerciseId: "ex1", note: "Left arm first", deleted: [], nextSetKey: 3 });
     expect(curl.sets).toEqual([
-      { key: 1, weight: "12", reps: "10", unit: "kg", toFailure: false },
-      { key: 2, weight: "22.5", reps: "9", unit: "lb", toFailure: true },
+      { key: 1, weight: "12", reps: "10", unit: "kg", setType: "normal" },
+      { key: 2, weight: "22.5", reps: "9", unit: "lb", setType: "failure" },
     ]);
     expect(row.note).toBeNull();
+  });
+  it("carries a warm-up type through to the draft row", () => {
+    const warm = structuredClone(workout);
+    warm.exercises[0].sets[0].setType = "warm_up";
+    expect(savedWorkoutToDraft(warm, "en").draft.exercises[0].sets[0].setType).toBe("warm_up");
   });
   it("uses the Spanish name and decimal comma in Spanish, and no training day as an empty choice", () => {
     const { draft } = savedWorkoutToDraft({ ...workout, trainingDay: null }, "es");
@@ -62,7 +67,7 @@ describe("savedWorkoutToDraft", () => {
 describe("isDraftUnchanged", () => {
   const { draft } = savedWorkoutToDraft(workout, "en");
   it("is true for the loaded draft", () => expect(isDraftUnchanged(draft, structuredClone(draft))).toBe(true));
-  it("sees a changed number, unit, failure flag, date, gym, day and note", () => {
+  it("sees a changed number, unit, set type, date, gym, day and note", () => {
     const edit = (change: (d: typeof draft) => void) => {
       const copy = structuredClone(draft);
       change(copy);
@@ -70,7 +75,8 @@ describe("isDraftUnchanged", () => {
     };
     expect(edit((d) => (d.exercises[0] = updateSet(d.exercises[0], 1, { weight: "13" })))).toBe(false);
     expect(edit((d) => (d.exercises[0] = updateSet(d.exercises[0], 1, { unit: "lb" })))).toBe(false);
-    expect(edit((d) => (d.exercises[0] = updateSet(d.exercises[0], 1, { toFailure: true })))).toBe(false);
+    expect(edit((d) => (d.exercises[0] = updateSet(d.exercises[0], 1, { setType: "failure" })))).toBe(false);
+    expect(edit((d) => (d.exercises[0] = updateSet(d.exercises[0], 1, { setType: "warm_up" })))).toBe(false);
     expect(edit((d) => (d.date = "2026-11-16"))).toBe(false);
     expect(edit((d) => (d.locationId = "other"))).toBe(false);
     expect(edit((d) => (d.trainingDayId = ""))).toBe(false);
@@ -85,7 +91,7 @@ describe("isDraftUnchanged", () => {
 });
 
 describe("buildUpdateInput", () => {
-  it("round-trips a loaded workout: notes, ids, each row's unit and failure flag", () => {
+  it("round-trips a loaded workout: notes, ids, each row's unit and set type", () => {
     const saved = savedWorkoutToDraft(workout, "en");
     const input = buildUpdateInput({ id: "w1", version: 3, initial: saved }, saved.draft);
     expect(input).toMatchObject({
@@ -101,11 +107,11 @@ describe("buildUpdateInput", () => {
         exerciseId: "ex1",
         note: "Left arm first",
         sets: [
-          { weight: { value: 12, unit: "kg" }, reps: 10, toFailure: false },
-          { weight: { value: 22.5, unit: "lb" }, reps: 9, toFailure: true },
+          { weight: { value: 12, unit: "kg" }, reps: 10, setType: "normal" },
+          { weight: { value: 22.5, unit: "lb" }, reps: 9, setType: "failure" },
         ],
       },
-      { exerciseId: "ex2", note: null, sets: [{ weight: { value: 20, unit: "kg" }, reps: 10, toFailure: false }] },
+      { exerciseId: "ex2", note: null, sets: [{ weight: { value: 20, unit: "kg" }, reps: 10, setType: "normal" }] },
     ]);
   });
   it("sends no training day as null and keeps null notes null", () => {

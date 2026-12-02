@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createExerciseThroughSheet, openEntry, readLastTimeSets, uniqueName } from "../support/entry";
-import { EXERCISE_FIELD, fillSets, pickExercise, workoutCards } from "../support/helpers";
+import { EXERCISE_FIELD, countOfType, fillSets, pickExercise, setButton, workoutCards } from "../support/helpers";
 
 // Every test owns its data: tests that only edit the draft use the catalogue's Incline Barbell Press (never
 // saved here), tests that save create their own exercise, so nothing depends on order, retries or repeats.
@@ -17,7 +17,7 @@ function sheetFor(page: Page, number: number) {
 }
 
 async function openSheet(page: Page, number: number, exercise = INCLINE) {
-  await page.getByRole("button", { name: `Set ${number} details for ${exercise}`, exact: true }).click();
+  await setButton(page, number, exercise).click();
   const sheet = sheetFor(page, number);
   await expect(sheet).toBeVisible();
   return sheet;
@@ -30,7 +30,8 @@ async function expectRow(page: Page, number: number, weight: string, unit: "kg" 
   await expect(input).toHaveAccessibleDescription(new RegExp(`Unit: ${unit},`));
 }
 
-const failureBadges = (page: Page | Locator) => page.getByText("Failure", { exact: true });
+/** Rows currently typed "to failure", counted through the set-number buttons' accessible names. */
+const failureBadges = (page: Page | Locator) => page.getByRole("button", { name: /^Set \d+, .*, to failure$/ });
 /** A new exercise starts with several blank rows, so counts are taken from the page, not assumed. */
 const rowCount = (page: Page) => page.getByLabel(/^Set \d+ weight$/).count();
 
@@ -45,23 +46,23 @@ test.describe("set details sheet", () => {
     await expect(failureBadges(page)).toHaveCount(0);
 
     const sheet = await openSheet(page, 2);
-    const toFailure = sheet.getByRole("switch", { name: "To failure" });
+    const toFailure = sheet.getByRole("radio", { name: /^To failure/ });
     await expect(toFailure).not.toBeChecked();
-    await toFailure.click();
+    await toFailure.check();
     await expect(toFailure).toBeChecked();
     await sheet.getByRole("button", { name: "Done", exact: true }).click();
     await expect(sheet).toBeHidden();
 
     await expect(failureBadges(page)).toHaveCount(1);
-    await expect(page.getByLabel("Set 2 weight", { exact: true })).toHaveAccessibleDescription(/Failure/);
-    await expect(page.getByLabel("Set 1 weight", { exact: true })).not.toHaveAccessibleDescription(/Failure/);
-    // Focus returns to the row's "…" button.
-    await expect(page.getByRole("button", { name: `Set 2 details for ${INCLINE}`, exact: true })).toBeFocused();
+    await expect(setButton(page, 2, INCLINE, "to failure")).toBeVisible();
+    await expect(setButton(page, 1, INCLINE, "normal")).toBeVisible();
+    // Focus returns to the row's set-number button.
+    await expect(setButton(page, 2, INCLINE)).toBeFocused();
 
     // Reopening shows the saved-in-draft state; turning it off removes the badge.
     const again = await openSheet(page, 2);
-    await expect(again.getByRole("switch", { name: "To failure" })).toBeChecked();
-    await again.getByRole("switch", { name: "To failure" }).click();
+    await expect(again.getByRole("radio", { name: /^To failure/ })).toBeChecked();
+    await again.getByRole("radio", { name: /^Normal/ }).check();
     await page.keyboard.press("Escape");
     await expect(failureBadges(page)).toHaveCount(0);
   });
@@ -71,7 +72,7 @@ test.describe("set details sheet", () => {
     await createExerciseThroughSheet(page, name);
     await fillSets(page, [["20", "10"], ["20", "8"], ["20", "6"]]);
     const sheet = await openSheet(page, 2, name);
-    await sheet.getByRole("switch", { name: "To failure" }).click();
+    await sheet.getByRole("radio", { name: /^To failure/ }).check();
     await sheet.getByRole("button", { name: "Done", exact: true }).click();
     await expect(failureBadges(page)).toHaveCount(1);
 
@@ -83,14 +84,14 @@ test.describe("set details sheet", () => {
     await page.goto("/workouts/new");
     await page.getByLabel("Gym", { exact: true }).selectOption({ label: "SmartFit Valle del Lili" });
     const sets = await readLastTimeSets(page, () => pickExercise(page, name, name));
-    expect(sets.map((s) => s.toFailure)).toEqual([false, true, false]);
+    expect(sets.map((s) => s.setType)).toEqual(["normal", "failure", "normal"]);
     expect(sets.map((s) => s.reps)).toEqual([10, 8, 6]);
   });
 
-  test("Mark all sets to failure marks blank rows too; Clear removes every mark; a new set starts unmarked", async ({ page }) => {
+  test("Mark working sets to failure marks blank rows too; Clear removes every mark; a new set starts unmarked", async ({ page }) => {
     await pickIncline(page);
     await fillSets(page, [["20", "10"], ["", ""]]); // row 2 stays blank
-    const markAll = page.getByRole("button", { name: `Mark all sets to failure for ${INCLINE}` });
+    const markAll = page.getByRole("button", { name: `Mark working sets to failure for ${INCLINE}` });
     const clear = page.getByRole("button", { name: `Clear failure marks for ${INCLINE}` });
 
     const rows = await rowCount(page);
@@ -105,11 +106,11 @@ test.describe("set details sheet", () => {
     const added = page.getByLabel(`Set ${rows + 1} weight`, { exact: true });
     await expect(added).toBeVisible();
     await expect(failureBadges(page)).toHaveCount(rows); // the new row is not marked
-    await expect(added).not.toHaveAccessibleDescription(/Failure/);
+    await expect(setButton(page, rows + 1, INCLINE, "normal")).toBeVisible();
 
     await clear.click();
     await expect(failureBadges(page)).toHaveCount(0);
-    await expect(page.getByRole("status").filter({ hasText: `Failure marks cleared on ${rows + 1} sets.` })).toBeAttached();
+    await expect(page.getByRole("status").filter({ hasText: `Failure marks cleared on ${rows} sets.` })).toBeAttached();
     await expect(page.getByLabel("Set 1 weight", { exact: true })).toHaveValue("20");
   });
 
@@ -119,7 +120,7 @@ test.describe("set details sheet", () => {
     await page.getByRole("button", { name: "Add exercise" }).click();
     const second = page.getByRole("combobox", { name: EXERCISE_FIELD }).nth(1);
     await second.fill("Exercise two"); // free text: the bulk buttons do not need a match
-    await page.getByRole("button", { name: `Mark all sets to failure for ${INCLINE}` }).click();
+    await page.getByRole("button", { name: `Mark working sets to failure for ${INCLINE}` }).click();
     const cards = page.locator("section");
     await expect(failureBadges(cards.nth(0))).not.toHaveCount(0);
     await expect(failureBadges(cards.nth(1))).toHaveCount(0);
@@ -130,7 +131,7 @@ test.describe("set details sheet", () => {
     await createExerciseThroughSheet(page, name);
     await fillSets(page, [["30", "10"], ["30", "9"], ["", ""]]);
     const rows = await rowCount(page);
-    await page.getByRole("button", { name: `Mark all sets to failure for ${name}` }).click();
+    await page.getByRole("button", { name: `Mark working sets to failure for ${name}` }).click();
     await expect(failureBadges(page)).toHaveCount(rows);
 
     await page.getByRole("button", { name: "Save workout" }).click();
@@ -141,13 +142,13 @@ test.describe("set details sheet", () => {
     await page.getByLabel("Gym", { exact: true }).selectOption({ label: "SmartFit Valle del Lili" });
     const sets = await readLastTimeSets(page, () => pickExercise(page, name, name));
     expect(sets).toHaveLength(2);
-    expect(sets.every((s) => s.toFailure)).toBe(true);
+    expect(sets.every((s) => s.setType === "failure")).toBe(true);
   });
 
   test("a row holding only a failure mark does not make a workout saveable", async ({ page }) => {
     const name = uniqueName("onlyflag");
     await createExerciseThroughSheet(page, name);
-    await page.getByRole("button", { name: `Mark all sets to failure for ${name}` }).click();
+    await page.getByRole("button", { name: `Mark working sets to failure for ${name}` }).click();
     await page.getByRole("button", { name: "Save workout" }).click();
     await expect(page.locator("p").filter({ hasText: "Enter the weight and reps of at least one set." })).toBeVisible();
     await expect(page).toHaveURL(/\/workouts\/new$/);

@@ -19,7 +19,7 @@ export function resolveEntryDate(raw: string | string[] | undefined, today: stri
 /**
  * Has the person typed or chosen anything worth protecting? Date and gym do not count (the gym is
  * pre-filled and the date is what a new request replaces). A training day, an exercise name or choice, a
- * note, a weight, reps, a to-failure flag or a second card do. A form with only the blank starting
+ * note, a weight, reps, a non-Normal set type or a second card do. A form with only the blank starting
  * card is clean, so switching its date never asks anything.
  */
 export function draftHasInput(draft: Pick<WorkoutDraft, "trainingDayId" | "exercises">): boolean {
@@ -30,6 +30,6 @@ export function draftHasInput(draft: Pick<WorkoutDraft, "trainingDayId" | "exerc
       exercise.text.trim() !== "" ||
       exercise.exerciseId !== null ||
       (exercise.note ?? "").trim() !== "" ||
-      exercise.sets.some((set) => set.weight.trim() !== "" || set.reps.trim() !== "" || set.toFailure),
+      exercise.sets.some((set) => set.weight.trim() !== "" || set.reps.trim() !== "" || set.setType !== "normal"),
   );
 }

@@ -34,7 +34,7 @@ async function fullUser(userId: string, tag: string) {
   await t.repos.plans.setTarget(userId, plan.weeks[0]!.id, plan.exercises[0]!.id, { proposed: kg(10), chosen: kg(12) });
   await t.repos.workouts.create(userId, {
     locationId: gym.id, trainingDayId: day.id, planWeekId: plan.weeks[0]!.id, performedOn: "2026-01-06",
-    exercises: [{ exerciseId: exercise.id, sets: [{ reps: 10, weight: kg(12), toFailure: false }] }],
+    exercises: [{ exerciseId: exercise.id, sets: [{ reps: 10, weight: kg(12), setType: "normal" }] }],
   });
   await t.repos.activities.create(userId, { performedOn: "2026-01-07", kind: "volleyball" });
   await t.repos.referenceWeights.upsert(userId, { exerciseId: exercise.id, locationId: gym.id, weight: kg(10) });
@@ -211,7 +211,7 @@ describe("workouts.create refuses an exercise with no sets", () => {
       t.repos.workouts.create(t.userA, {
         locationId: gym.id, performedOn: "2026-01-01",
         exercises: [
-          { exerciseId: await t.exerciseId("pec-fly"), sets: [{ reps: 10, weight: kg(10), toFailure: false }] },
+          { exerciseId: await t.exerciseId("pec-fly"), sets: [{ reps: 10, weight: kg(10), setType: "normal" }] },
           { exerciseId: await t.exerciseId("leg-press"), sets: [] },
         ],
       }),

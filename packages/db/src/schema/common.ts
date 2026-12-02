@@ -1,10 +1,11 @@
-import { LOAD_MODES, UNITS } from "@forja/core";
+import { LOAD_MODES, SET_TYPES, UNITS } from "@forja/core";
 import { numeric, pgEnum, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Enums are built from the constants in @forja/core, so the database and the domain
 // cannot disagree about which units or load modes exist.
 export const unitEnum = pgEnum("unit", UNITS);
 export const loadModeEnum = pgEnum("load_mode", LOAD_MODES);
+export const setTypeEnum = pgEnum("set_type", SET_TYPES);
 export const proposalStrategyEnum = pgEnum("proposal_strategy", ["epley", "percentage"]);
 export const planStatusEnum = pgEnum("plan_status", ["active", "completed", "archived"]);
 

@@ -91,12 +91,6 @@
     "referenceNote": "De tus notas: {weight}",
     "referenceNoteElsewhere": "De tus notas en {gym}: {weight}",
     "unnamedExercise": "Ejercicio {number}",
-    "failureBadge": "Al fallo",
-    "markAllFailure": "Marcar todas las series al fallo",
-    "markAllFailureFor": "Marcar todas las series al fallo en {exercise}",
-    "clearFailure": "Quitar marcas de fallo",
-    "clearFailureFor": "Quitar marcas de fallo en {exercise}",
-    "setMoreFor": "Detalles de la serie {number} de {exercise}",
     "setUnitPerSide": "Unidad: {unit}, discos de un lado, sin contar la barra",
     "setUnitTotal": "Unidad: {unit}, peso ingresado",
     "setRemoved": "Serie eliminada",
@@ -104,8 +98,6 @@
     "undoFor": "Deshacer la eliminación de una serie de {exercise}",
     "announceDeleted": "Serie {number} eliminada. {count, plural, one {Se puede restaurar # serie eliminada} other {Se pueden restaurar # series eliminadas}}.",
     "announceRestored": "Serie eliminada restaurada como serie {number}.",
-    "announceMarked": "{count, plural, one {# serie marcada} other {# series marcadas}} al fallo.",
-    "announceCleared": "Marcas de fallo quitadas en {count, plural, one {# serie} other {# series}}.",
     "sheet": {
       "title": "Serie {number}",
       "done": "Listo",
@@ -113,8 +105,6 @@
       "noReps": "sin repeticiones todavía",
       "reps": "{count, plural, one {# repetición} other {# repeticiones}}",
       "repsText": "{reps} repeticiones",
-      "toFailure": "Al fallo",
-      "toFailureHelp": "No fue posible hacer otra repetición completa.",
       "unitHeading": "Unidad de esta serie",
       "unitHintFilled": "Al cambiar de unidad podrás elegir antes de aplicar.",
       "unitHintBlank": "Esta serie aún no tiene peso, así que la unidad cambia al instante.",
@@ -131,7 +121,14 @@
       "apply": "Aplicar cambio de unidad",
       "cancel": "Cancelar cambio de unidad",
       "previewNote": "El entrenamiento aún no está guardado.",
-      "draftNoteEdit": "Los cambios quedan en este borrador hasta Guardar cambios."
+      "draftNoteEdit": "Los cambios quedan en este borrador hasta Guardar cambios.",
+      "typeHeading": "Tipo de serie",
+      "typeWarmUp": "Calentamiento",
+      "typeWarmUpHelp": "Una serie más ligera para prepararte. Queda en el entrenamiento, pero no cuenta para los pesos de la última vez ni para la progresión.",
+      "typeNormal": "Normal",
+      "typeNormalHelp": "Una serie de trabajo normal.",
+      "typeFailure": "Al fallo",
+      "typeFailureHelp": "No fue posible hacer otra repetición completa."
     },
     "useName": "Usar “{name}”",
     "useNameHelp": "Guardar como ejercicio nuevo para futuros entrenamientos",
@@ -244,7 +241,23 @@
       "signedOut": "Se cerró tu sesión. Inicia sesión de nuevo en otra pestaña y toca Agregar: lo que escribiste sigue aquí.",
       "added": "Se agregó {name}.",
       "existing": "{name} ya estaba en la lista; quedó seleccionado."
-    }
+    },
+    "markWorkingFailure": "Marcar series de trabajo al fallo",
+    "markWorkingFailureFor": "Marcar series de trabajo al fallo en {exercise}",
+    "clearFailure": "Quitar marcas de fallo",
+    "clearFailureFor": "Quitar marcas de fallo en {exercise}",
+    "setNumberFor": "Serie {number}, {exercise}, {type}",
+    "setTypeName": {
+      "warm_up": "calentamiento",
+      "normal": "normal",
+      "failure": "al fallo"
+    },
+    "setTypeMarker": {
+      "warm_up": "C",
+      "failure": "F"
+    },
+    "announceMarked": "{count, plural, =0 {Ninguna serie cambió.} one {# serie marcada al fallo.} other {# series marcadas al fallo.}}",
+    "announceCleared": "{count, plural, =0 {Ninguna serie cambió.} one {Marca de fallo quitada en # serie.} other {Marcas de fallo quitadas en # series.}}"
   },
   "SignUp": {
     "title": "Crea tu cuenta",
@@ -280,7 +293,6 @@
     "setsFor": "Series de {exercise}",
     "weight": "{value} {unit}",
     "weightPerSide": "{value} {unit} / lado",
-    "failure": "Fallo",
     "deleteWorkout": "Eliminar entrenamiento",
     "deleteTitle": "¿Eliminar el entrenamiento?",
     "deleteContext": "{hasName, select, yes {Se eliminará el entrenamiento {workout} del {date} con todas sus series.} other {Se eliminará el entrenamiento del {date} con todas sus series.}}",
@@ -297,6 +309,16 @@
     },
     "notFoundTitle": "Entrenamiento no encontrado",
     "notFoundText": "Puede que se haya eliminado, o que no exista.",
-    "workoutFallback": "Entrenamiento"
+    "workoutFallback": "Entrenamiento",
+    "setNumberLabel": "Serie {number}, {type}",
+    "setTypeName": {
+      "warm_up": "Calentamiento",
+      "normal": "Normal",
+      "failure": "Al fallo"
+    },
+    "setTypeMarker": {
+      "warm_up": "C",
+      "failure": "F"
+    }
   }
 }

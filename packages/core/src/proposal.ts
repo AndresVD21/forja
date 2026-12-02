@@ -1,5 +1,5 @@
 import { toPerSideLoad, toTotalLoad } from "./barbell";
-import type { SetLog } from "./set-log";
+import { workingSets, type SetLog, type SetType } from "./set-log";
 import { convertWeight, roundDownToStep, roundToNearestStep, weightToKg, type LoadMode, type Weight } from "./weight";
 
 /** Epley: 1RM = weight * (1 + reps / 30). */
@@ -20,7 +20,7 @@ export function bestFailureSet(sets: readonly SetLog[]): SetLog | undefined {
   let best: SetLog | undefined;
   let bestOneRepMax = -Infinity;
   for (const set of sets) {
-    if (!set.toFailure || set.reps <= 0) continue;
+    if (set.setType !== "failure" || set.reps <= 0) continue;
     const oneRepMax = estimateOneRepMax(weightToKg(set.weight), set.reps);
     if (oneRepMax > bestOneRepMax) {
       best = set;
@@ -53,6 +53,20 @@ export function heaviestSet<T extends { reps: number; weight: Weight }>(
     }
   }
   return best;
+}
+
+/**
+ * The set that stands for an exercise in one session: the heaviest WORKING set. This is what
+ * "Last time" shows (decision 0013: warm-ups are excluded from representative weights), so a
+ * light warm-up with more reps can never be picked over the real work. Undefined when there are
+ * no working sets (including warm-up-only sessions).
+ */
+export function representativeSet<T extends { reps: number; weight: Weight; setType: SetType }>(
+  sets: readonly T[],
+  loadMode: LoadMode,
+  barWeight: Readonly<Weight>,
+): T | undefined {
+  return heaviestSet(workingSets(sets), loadMode, barWeight);
 }
 
 export type ProposalInput = {
@@ -137,10 +151,16 @@ export const percentageProposal: ProposalStrategy = (input) =>
   );
 
 export function proposeNextWeight(input: ProposalInput): { weight: Weight; method: "epley" | "percentage" } {
+  // Deliberate safeguard, not a current necessity: bestFailureSet already accepts only "failure"
+  // sets and percentageProposal does not read `sets`. Filtering here keeps any future strategy
+  // that does read them from mistaking a ramp-up set for working weight.
+  // M4 NOTE: percentageProposal reads `currentWeight`, which this filter cannot protect. The
+  // caller must derive currentWeight from working sets only (see representativeSet).
+  const working = { ...input, sets: workingSets(input.sets) };
   // Only *whether* a failure set exists matters here, not which one is best. Comparing per-side
   // numbers as recorded is therefore harmless; epleyProposal re-picks the best set on total load.
-  if (bestFailureSet(input.sets) !== undefined) {
-    return { weight: epleyProposal(input), method: "epley" };
+  if (bestFailureSet(working.sets) !== undefined) {
+    return { weight: epleyProposal(working), method: "epley" };
   }
-  return { weight: percentageProposal(input), method: "percentage" };
+  return { weight: percentageProposal(working), method: "percentage" };
 }

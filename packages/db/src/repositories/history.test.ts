@@ -18,7 +18,7 @@ beforeAll(async () => {
 const log = (locationId: string, performedOn: string, weight: number) =>
   t.repos.workouts.create(t.userA, {
     locationId, performedOn,
-    exercises: [{ exerciseId: pressId, sets: [{ reps: 10, weight: kg(weight), toFailure: false }] }],
+    exercises: [{ exerciseId: pressId, sets: [{ reps: 10, weight: kg(weight), setType: "normal" }] }],
   });
 
 describe("history.lastFor fallback order", () => {
@@ -56,7 +56,7 @@ describe("history.lastFor fallback order", () => {
     // the unlocated and other-gym references (step 3 before 4 and 5).
     expect(await t.repos.history.lastFor(t.userA, pressId, mall)).toMatchObject({
       source: "workout", locationMatched: false, locationName: "Valle del Lili", performedOn: "2026-01-10",
-      sets: [{ setNumber: 1, reps: 10, weight: kg(40), toFailure: false }],
+      sets: [{ setNumber: 1, reps: 10, weight: kg(40), setType: "normal" }],
     });
   });
 
@@ -67,6 +67,48 @@ describe("history.lastFor fallback order", () => {
     const result = await t.repos.history.lastFor(t.userA, pressId, hacienda);
     expect(result).toMatchObject({ source: "workout", locationMatched: true, performedOn: "2026-01-05" });
     expect(result?.source === "workout" && result.sets[0]?.weight).toEqual(kg(37.5));
+  });
+
+  it("a warm-up-only workout at this gym is skipped: falls through to the next rule (decision 0013)", async () => {
+    const warmUpOnly = (locationId: string, performedOn: string) =>
+      t.repos.workouts.create(t.userA, {
+        locationId, performedOn,
+        exercises: [{ exerciseId: pressId, sets: [{ reps: 12, weight: kg(10), setType: "warm_up" }] }],
+      });
+    // Here: the newer warm-up-only workout at Hacienda must not displace the real one from 2026-01-05.
+    await warmUpOnly(hacienda, "2026-03-01");
+    const here = await t.repos.history.lastFor(t.userA, pressId, hacienda);
+    expect(here).toMatchObject({ source: "workout", locationMatched: true, performedOn: "2026-01-05" });
+    // Anywhere: a warm-up-only workout at a gym with nothing else is skipped too.
+    await warmUpOnly(pasoancho, "2026-04-01");
+    expect(await t.repos.history.lastFor(t.userA, pressId, pasoancho)).toMatchObject({
+      source: "workout", locationMatched: false, performedOn: "2026-02-01", // Valle, not the Pasoancho warm-up
+    });
+  });
+
+  it("a warm-up-only workout at this gym does not hide this gym's reference weight, which beats a workout at another gym (rule 2)", async () => {
+    // Pasoancho: a real workout (other gym relative to Mall) exists elsewhere; here only a warm-up and a reference.
+    const gym = (await t.repos.locations.findOrCreate(t.userA, "Unicentro")).id;
+    await t.repos.workouts.create(t.userA, {
+      locationId: gym, performedOn: "2026-06-01",
+      exercises: [{ exerciseId: pressId, sets: [{ reps: 12, weight: kg(10), setType: "warm_up" }] }],
+    });
+    await t.repos.referenceWeights.upsert(t.userA, { exerciseId: pressId, locationId: gym, weight: kg(32.5) });
+    expect(await t.repos.history.lastFor(t.userA, pressId, gym)).toMatchObject({
+      source: "reference", locationMatched: true, locationName: "Unicentro", weight: kg(32.5),
+    });
+  });
+
+  it("still returns the warm-ups inside an eligible workout", async () => {
+    await t.repos.workouts.create(t.userA, {
+      locationId: mall, performedOn: "2026-05-01",
+      exercises: [{ exerciseId: pressId, sets: [
+        { reps: 12, weight: kg(10), setType: "warm_up" }, { reps: 10, weight: kg(30), setType: "normal" }, { reps: 8, weight: kg(30), setType: "failure" },
+      ] }],
+    });
+    const result = await t.repos.history.lastFor(t.userA, pressId, mall);
+    expect(result).toMatchObject({ source: "workout", locationMatched: true, performedOn: "2026-05-01" });
+    expect(result?.source === "workout" && result.sets.map((s) => s.setType)).toEqual(["warm_up", "normal", "failure"]);
   });
 
   it("is scoped by user and checks the ids it receives", async () => {

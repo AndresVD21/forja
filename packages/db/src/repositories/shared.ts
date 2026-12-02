@@ -37,7 +37,7 @@ export function toWeight(value: number, unit: Unit): Weight {
 
 /** Same idea for a workout_sets row. */
 export function toSetLog(row: typeof workoutSets.$inferSelect): SetLog {
-  return { setNumber: row.setNumber, reps: row.reps, weight: toWeight(row.weight, row.unit), toFailure: row.toFailure };
+  return { setNumber: row.setNumber, reps: row.reps, weight: toWeight(row.weight, row.unit), setType: row.setType };
 }
 
 /** Catalogue exercises (user_id NULL) are visible to everyone; custom ones only to their owner. */

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_BAR_WEIGHT } from "./barbell";
 import { extendWeek, generateDefaultPlan, type PlanWeek } from "./plan";
 import { epleyProposal, percentageProposal, proposeNextWeight, type ProposalInput } from "./proposal";
-import { SetLogSchema, type SetLog } from "./set-log";
+import { SetLogSchema, type SetLog, type SetType } from "./set-log";
 import { convert } from "./units";
 import { defaultWeightStep, roundDownToStep, roundToNearestStep } from "./weight";
 import type { Unit } from "./units";
@@ -14,7 +14,7 @@ import type { LoadMode, Weight } from "./weight";
 
 /** One set per entry of `reps`, all at the same weight; sets from index `failureFrom` on are flagged to failure. */
 function sets(value: number, unit: Unit, reps: number[], failureFrom = 0): SetLog[] {
-  return reps.map((r, i) => ({ setNumber: i + 1, reps: r, weight: { value, unit }, toFailure: i >= failureFrom }));
+  return reps.map((r, i) => ({ setNumber: i + 1, reps: r, weight: { value, unit }, setType: (i >= failureFrom ? "failure" : "normal") as SetType }));
 }
 
 function input(over: Partial<ProposalInput> & Pick<ProposalInput, "sets" | "currentWeight" | "nextTargetReps">): ProposalInput {
@@ -66,8 +66,8 @@ describe("proposals: incline barbell press (per_side, 20 kg bar, step 1.25)", ()
     // Per-side numbers alone would prefer B (15*1.2=18 > 10*1.667=16.67); total load prefers A.
     // A for 8 reps: 66.667/(38/30)=52.632; side 16.316; floor -> 16.25 (B would give 12.5).
     const logged: SetLog[] = [
-      { setNumber: 1, reps: 20, weight: w(10), toFailure: true },
-      { setNumber: 2, reps: 6, weight: w(15), toFailure: true },
+      { setNumber: 1, reps: 20, weight: w(10), setType: "failure" },
+      { setNumber: 2, reps: 6, weight: w(15), setType: "failure" },
     ];
     expect(
       proposeNextWeight(input({ sets: logged, currentWeight: w(10), nextTargetReps: 8, loadMode: "per_side" })).weight,
@@ -111,7 +111,7 @@ describe("proposals: lb entries stay in lb (step 5)", () => {
 });
 
 describe("proposals: fallback (+5 %, nearest step) when there is no failure data", () => {
-  const normal = (value: number, unit: Unit) => sets(value, unit, [10, 10, 10, 10]).map((s) => ({ ...s, toFailure: false }));
+  const normal = (value: number, unit: Unit) => sets(value, unit, [10, 10, 10, 10]).map((s) => ({ ...s, setType: "normal" as SetType }));
 
   it("total kg: Pec fly 73 -> 76.65 -> 77.5", () => {
     // 73*1.05=76.65; /2.5=30.66 -> 31 -> 77.5
@@ -185,8 +185,8 @@ describe("mixed units", () => {
   it("sets in kg and lb in one phase: the lb set is stronger (135 lb = 61.2 kg > 60 kg) and decides", () => {
     // 135 lb x 10: 1RM 180 lb; for 8 reps 180*30/38=142.105 lb; /5=28.4 -> 140 lb.
     const logged: SetLog[] = [
-      { setNumber: 1, reps: 10, weight: w(60), toFailure: true },
-      { setNumber: 2, reps: 10, weight: w(135, "lb"), toFailure: true },
+      { setNumber: 1, reps: 10, weight: w(60), setType: "failure" },
+      { setNumber: 2, reps: 10, weight: w(135, "lb"), setType: "failure" },
     ];
     const r = proposeNextWeight(input({ sets: logged, currentWeight: w(135, "lb"), nextTargetReps: 8 }));
     expect(r.weight).toEqual(w(140, "lb"));
@@ -298,15 +298,15 @@ describe("default plan (PLAN 2.2)", () => {
 });
 
 describe("SetLogSchema", () => {
-  const valid = { setNumber: 1, reps: 10, weight: { value: 27.5, unit: "kg" }, toFailure: false };
+  const valid = { setNumber: 1, reps: 10, weight: { value: 27.5, unit: "kg" }, setType: "normal" };
   const ok = (v: unknown) => SetLogSchema.safeParse(v).success;
 
   it.each([
     [{ ...valid }],
-    [{ setNumber: 4, reps: 7, weight: { value: 27.5, unit: "kg" }, toFailure: true }],
-    [{ setNumber: 2, reps: 8, weight: { value: 135, unit: "lb" }, toFailure: false }],
-    [{ setNumber: 3, reps: 0, weight: { value: 9999.99, unit: "kg" }, toFailure: true }],
-    [{ setNumber: 1, reps: 20, weight: { value: 0, unit: "kg" }, toFailure: false }],
+    [{ setNumber: 4, reps: 7, weight: { value: 27.5, unit: "kg" }, setType: "failure" }],
+    [{ setNumber: 2, reps: 8, weight: { value: 135, unit: "lb" }, setType: "normal" }],
+    [{ setNumber: 3, reps: 0, weight: { value: 9999.99, unit: "kg" }, setType: "failure" }],
+    [{ setNumber: 1, reps: 20, weight: { value: 0, unit: "kg" }, setType: "normal" }],
   ])("accepts realistic set %#", (v) => {
     expect(ok(v)).toBe(true);
   });
@@ -321,9 +321,9 @@ describe("SetLogSchema", () => {
     ["fractional reps", { ...valid, reps: 10.5 }],
     ["negative reps", { ...valid, reps: -1 }],
     ["setNumber 0", { ...valid, setNumber: 0 }],
-    ["missing reps", { setNumber: 1, weight: valid.weight, toFailure: false }],
-    ["missing weight", { setNumber: 1, reps: 1, toFailure: false }],
-    ["missing toFailure", { setNumber: 1, reps: 1, weight: valid.weight }],
+    ["missing reps", { setNumber: 1, weight: valid.weight, setType: "normal" }],
+    ["missing weight", { setNumber: 1, reps: 1, setType: "normal" }],
+    ["missing setType", { setNumber: 1, reps: 1, weight: valid.weight }],
     ["string weight", { ...valid, weight: { value: "27.5", unit: "kg" } }],
   ])("rejects %s", (_name, v) => {
     expect(ok(v)).toBe(false);

@@ -36,6 +36,13 @@
       "when": 1795539500764,
       "tag": "0004_shared_gyms",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796229252064,
+      "tag": "0005_set_types",
+      "breakpoints": true
     }
   ]
 }

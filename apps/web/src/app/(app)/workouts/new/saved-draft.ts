@@ -21,7 +21,7 @@ export type SavedWorkoutDraft = {
 };
 
 /**
- * The draft that starts the editor: every saved value exactly as stored (own unit per row, failure flag),
+ * The draft that starts the editor: every saved value exactly as stored (own unit per row, set type),
  * with stable row keys (1, 2, 3, ...) and an empty deletion history. Weights are written with the active
  * language's decimal separator, like a converted number, and read back the same way.
  */
@@ -32,7 +32,7 @@ export function savedWorkoutToDraft(workout: WorkoutDetailView, locale: string):
       weight: formatDecimalInput(set.weight.value, locale),
       reps: String(set.reps),
       unit: set.weight.unit,
-      toFailure: set.toFailure,
+      setType: set.setType,
     }));
     const unit: Unit = sets[0]?.unit ?? saved.defaultUnit;
     return {
@@ -77,7 +77,7 @@ export function isDraftUnchanged(initial: WorkoutDraft, current: WorkoutDraft): 
       before.sets.length === after.sets.length &&
       before.sets.every((set, i) => {
         const other = after.sets[i];
-        return set.weight === other.weight && set.reps === other.reps && set.unit === other.unit && set.toFailure === other.toFailure;
+        return set.weight === other.weight && set.reps === other.reps && set.unit === other.unit && set.setType === other.setType;
       })
     );
   });

@@ -7,14 +7,15 @@ import {
   estimateOneRepMax,
   percentageProposal,
   proposeNextWeight,
+  representativeSet,
   weightForReps,
   type ProposalInput,
 } from "./proposal";
-import type { SetLog } from "./set-log";
+import type { SetLog, SetType } from "./set-log";
 import type { Unit } from "./units";
 
-function set(reps: number, value: number, toFailure: boolean, unit: Unit = "kg", setNumber = 1): SetLog {
-  return { setNumber, reps, weight: { value, unit }, toFailure };
+function set(reps: number, value: number, setType: SetType, unit: Unit = "kg", setNumber = 1): SetLog {
+  return { setNumber, reps, weight: { value, unit }, setType };
 }
 
 describe("Epley maths", () => {
@@ -31,29 +32,34 @@ describe("Epley maths", () => {
 describe("bestFailureSet", () => {
   it("returns undefined without failure sets", () => {
     expect(bestFailureSet([])).toBeUndefined();
-    expect(bestFailureSet([set(10, 60, false)])).toBeUndefined();
+    expect(bestFailureSet([set(10, 60, "normal")])).toBeUndefined();
+  });
+  it("ignores warm-ups, even heavy ones", () => {
+    expect(bestFailureSet([set(10, 200, "warm_up")])).toBeUndefined();
+    const failure = set(8, 50, "failure");
+    expect(bestFailureSet([set(10, 200, "warm_up"), failure])).toBe(failure);
   });
   it("ignores failure sets with zero reps", () => {
-    expect(bestFailureSet([set(0, 100, true)])).toBeUndefined();
+    expect(bestFailureSet([set(0, 100, "failure")])).toBeUndefined();
   });
   it("ignores normal sets even if they look stronger", () => {
-    const failure = set(8, 50, true);
-    expect(bestFailureSet([set(10, 100, false), failure])).toBe(failure);
+    const failure = set(8, 50, "failure");
+    expect(bestFailureSet([set(10, 100, "normal"), failure])).toBe(failure);
   });
   it("picks the highest estimated 1RM, not the most reps", () => {
-    const heavy = set(6, 70, true); // 84
-    const light = set(12, 55, true); // 77
+    const heavy = set(6, 70, "failure"); // 84
+    const light = set(12, 55, "failure"); // 77
     expect(bestFailureSet([light, heavy])).toBe(heavy);
   });
   it("converts to kg before comparing: 70 kg beats 135 lb although 135 > 70", () => {
-    const kg = set(10, 70, true, "kg"); // 1RM 93.3
-    const lb = set(10, 135, true, "lb"); // 61.2 kg -> 81.6
+    const kg = set(10, 70, "failure", "kg"); // 1RM 93.3
+    const lb = set(10, 135, "failure", "lb"); // 61.2 kg -> 81.6
     expect(bestFailureSet([lb, kg])).toBe(kg);
     expect(bestFailureSet([kg, lb])).toBe(kg);
   });
   it("compares across units", () => {
-    const lb = set(10, 135, true, "lb"); // 61.2 kg -> 81.6
-    const kg = set(10, 60, true, "kg"); // 80
+    const lb = set(10, 135, "failure", "lb"); // 61.2 kg -> 81.6
+    const kg = set(10, 60, "failure", "kg"); // 80
     expect(bestFailureSet([kg, lb])).toBe(lb);
   });
 });
@@ -69,13 +75,13 @@ const base: ProposalInput = {
 
 describe("epleyProposal", () => {
   it("total: 60 kg x 12 -> 65 kg for 8 reps", () => {
-    const w = epleyProposal({ ...base, sets: [set(12, 60, true)], currentWeight: { value: 60, unit: "kg" } });
+    const w = epleyProposal({ ...base, sets: [set(12, 60, "failure")], currentWeight: { value: 60, unit: "kg" } });
     expect(w).toEqual({ value: 65, unit: "kg" });
   });
   it("per side: works on total load, then rounds the per-side number", () => {
     const w = epleyProposal({
       ...base,
-      sets: [set(14, 20, true)],
+      sets: [set(14, 20, "failure")],
       currentWeight: { value: 20, unit: "kg" },
       loadMode: "per_side",
       weightStep: 1.25,
@@ -85,8 +91,8 @@ describe("epleyProposal", () => {
   it("per side picks the best set on total load", () => {
     // Per-side numbers would pick A (30 x 1 beats 25 x 6 by weight), but on total load:
     // A = 80 kg x 1 -> 1RM 82.7, B = 70 kg x 6 -> 1RM 84. B is the real best set.
-    const a = set(1, 30, true);
-    const b = set(6, 25, true);
+    const a = set(1, 30, "failure");
+    const b = set(6, 25, "failure");
     const w = epleyProposal({
       ...base,
       sets: [a, b],
@@ -101,7 +107,7 @@ describe("epleyProposal", () => {
   it("lb sets and lb current weight with a kg bar: result in lb", () => {
     const w = epleyProposal({
       ...base,
-      sets: [set(10, 45, true, "lb")],
+      sets: [set(10, 45, "failure", "lb")],
       currentWeight: { value: 45, unit: "lb" },
       loadMode: "per_side",
       weightStep: 2.5,
@@ -111,7 +117,7 @@ describe("epleyProposal", () => {
     expect(w.value).toBe(47.5);
   });
   it("throws without a failure set", () => {
-    expect(() => epleyProposal({ ...base, sets: [set(10, 50, false)] })).toThrow();
+    expect(() => epleyProposal({ ...base, sets: [set(10, 50, "normal")] })).toThrow();
   });
 });
 
@@ -120,7 +126,7 @@ describe("proposal unit and validation", () => {
     // 1RM 171 lb; /1.2 = 142.5 lb = 64.64 kg; floor to 2.5 -> 62.5
     const w = epleyProposal({
       ...base,
-      sets: [set(8, 135, true, "lb")],
+      sets: [set(8, 135, "failure", "lb")],
       currentWeight: { value: 60, unit: "kg" },
       nextTargetReps: 6,
     });
@@ -129,7 +135,7 @@ describe("proposal unit and validation", () => {
   it("empty bar x 8 to failure, target 10: clamped to bar only (0 per side)", () => {
     const w = epleyProposal({
       ...base,
-      sets: [set(8, 0, true)],
+      sets: [set(8, 0, "failure")],
       currentWeight: { value: 0, unit: "kg" },
       loadMode: "per_side",
       nextTargetReps: 10,
@@ -138,7 +144,7 @@ describe("proposal unit and validation", () => {
     expect(w).toEqual({ value: 0, unit: "kg" });
   });
   it.each([0, -1, 1.5, NaN, Infinity])("rejects nextTargetReps %s", (nextTargetReps) => {
-    expect(() => epleyProposal({ ...base, sets: [set(10, 50, true)], nextTargetReps })).toThrow(RangeError);
+    expect(() => epleyProposal({ ...base, sets: [set(10, 50, "failure")], nextTargetReps })).toThrow(RangeError);
     expect(() => percentageProposal({ ...base, nextTargetReps })).toThrow(RangeError);
   });
 });
@@ -171,7 +177,7 @@ describe("per side with sets and currentWeight in different units", () => {
     // rounded down to 1.25 -> 21.25 kg. Relabelling 141.15 as kg would give 60.6 -> 60.
     const r = proposeNextWeight({
       ...perSide,
-      sets: [set(10, 45, true, "lb")],
+      sets: [set(10, 45, "failure", "lb")],
       currentWeight: { value: 20, unit: "kg" },
       nextTargetReps: 8,
       weightStep: 1.25,
@@ -185,7 +191,7 @@ describe("per side with sets and currentWeight in different units", () => {
     // per side (139.24 - 44.09) / 2 = 47.57 -> rounded down to 2.5 = 47.5 lb.
     const r = proposeNextWeight({
       ...perSide,
-      sets: [set(10, 20, true, "kg")],
+      sets: [set(10, 20, "failure", "kg")],
       currentWeight: { value: 45, unit: "lb" },
       nextTargetReps: 8,
       weightStep: 2.5,
@@ -199,7 +205,7 @@ describe("per side with sets and currentWeight in different units", () => {
     // Clamping against the bar as "20 lb" would keep 41.89 lb, and toPerSideLoad (bar = 44.09 lb) would throw.
     const r = proposeNextWeight({
       ...perSide,
-      sets: [set(8, 0, true, "lb")],
+      sets: [set(8, 0, "failure", "lb")],
       currentWeight: { value: 0, unit: "lb" },
       nextTargetReps: 10,
       weightStep: 2.5,
@@ -210,14 +216,27 @@ describe("per side with sets and currentWeight in different units", () => {
 
 describe("proposeNextWeight", () => {
   it("uses Epley when a failure set exists", () => {
-    const r = proposeNextWeight({ ...base, sets: [set(12, 60, true)] });
+    const r = proposeNextWeight({ ...base, sets: [set(12, 60, "failure")] });
     expect(r).toEqual({ weight: { value: 65, unit: "kg" }, method: "epley" });
   });
   it("falls back to the percentage with no sets", () => {
     expect(proposeNextWeight(base)).toEqual({ weight: { value: 52.5, unit: "kg" }, method: "percentage" });
   });
   it("falls back when the only failure set has zero reps", () => {
-    expect(proposeNextWeight({ ...base, sets: [set(0, 50, true)] }).method).toBe("percentage");
+    expect(proposeNextWeight({ ...base, sets: [set(0, 50, "failure")] }).method).toBe("percentage");
+  });
+  // The two warm-up tests below pass even without the filter in proposeNextWeight, because
+  // bestFailureSet already ignores warm-ups and percentageProposal does not read `sets`. No current
+  // strategy can make them fail; they are regression guards for the entry point's contract.
+  it("ignores a heavy warm-up and still uses the real failure set", () => {
+    const withWarmUp = proposeNextWeight({ ...base, sets: [set(12, 60, "failure"), set(5, 200, "warm_up", "kg", 2)] });
+    expect(withWarmUp).toEqual(proposeNextWeight({ ...base, sets: [set(12, 60, "failure")] }));
+    expect(withWarmUp.method).toBe("epley");
+  });
+  it("treats warm-up-only input like no sets", () => {
+    const r = proposeNextWeight({ ...base, sets: [set(12, 60, "warm_up")] });
+    expect(r).toEqual(proposeNextWeight(base));
+    expect(r.method).toBe("percentage");
   });
 });
 
@@ -262,5 +281,37 @@ describe("heaviestSet", () => {
   it("accepts zero-rep sets", () => {
     const only = { reps: 0, weight: kg(10) };
     expect(heaviestSet([only], "total", bar)).toBe(only);
+  });
+});
+
+describe("representativeSet", () => {
+  const bar = DEFAULT_BAR_WEIGHT;
+  const row = (reps: number, value: number, setType: SetType, unit: Unit = "kg") => ({
+    reps,
+    weight: { value, unit },
+    setType,
+  });
+
+  it("prefers the working set over a warm-up with the same weight and more reps", () => {
+    const warmUp = row(15, 20, "warm_up");
+    const working = row(10, 20, "normal");
+    expect(heaviestSet([warmUp, working], "total", bar)).toBe(warmUp);
+    expect(representativeSet([warmUp, working], "total", bar)).toBe(working);
+  });
+  it("returns undefined for warm-up-only or empty input", () => {
+    expect(representativeSet([row(15, 20, "warm_up")], "total", bar)).toBeUndefined();
+    expect(representativeSet([], "total", bar)).toBeUndefined();
+  });
+  it("counts failure sets as working sets", () => {
+    const failure = row(8, 60, "failure");
+    expect(representativeSet([row(10, 40, "normal"), failure], "total", bar)).toBe(failure);
+  });
+  it("compares per-side sets on total load across units", () => {
+    // Total load: 45 lb per side is about 40.8 kg of plates plus the bar, less than 25 kg per side (50 kg plus the bar).
+    const lbSide = row(5, 45, "normal", "lb");
+    const kgSide = row(5, 25, "normal", "kg");
+    expect(representativeSet([lbSide, kgSide], "per_side", bar)).toBe(kgSide);
+    // A heavier warm-up is still skipped.
+    expect(representativeSet([row(5, 100, "warm_up"), lbSide], "per_side", bar)).toBe(lbSide);
   });
 });

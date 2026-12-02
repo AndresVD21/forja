@@ -3,6 +3,7 @@ import { getFormatter, getLocale, getMessages, getTranslations } from "next-intl
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { SetNumberMark } from "@/components/set-number-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { translatedOrTyped } from "@/i18n/labels";
 import { getWorkoutDetail } from "@/server/queries";
@@ -92,18 +93,17 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
               <tbody>
                 {exercise.sets.map((set) => (
                   <tr key={set.setNumber} className="border-b border-line last:border-b-0">
-                    <td className="min-h-11 py-3 text-lg font-semibold tabular-nums">{set.setNumber}</td>
+                    <td className="py-2">
+                      <SetNumberMark number={set.setNumber} setType={set.setType} marker={set.setType === "normal" ? null : t(`setTypeMarker.${set.setType}`)} />
+                      {/* The marker is drawn text; this is the set number and full type for screen readers. */}
+                      <span className="sr-only">{t("setNumberLabel", { number: set.setNumber, type: t(`setTypeName.${set.setType}`) })}</span>
+                    </td>
                     {/* Each set shows its OWN unit: a workout can mix kg and lb (rule 4). */}
                     <td className="py-3 tabular-nums">
                       {t(perSide ? "weightPerSide" : "weight", { value: number(set.weight.value), unit: set.weight.unit })}
                     </td>
                     <td className="py-3">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="tabular-nums">{set.reps}</span>
-                        {set.toFailure && (
-                          <span className="rounded-lg border border-field px-2 py-1 text-sm font-semibold">{t("failure")}</span>
-                        )}
-                      </span>
+                      <span className="tabular-nums">{set.reps}</span>
                     </td>
                   </tr>
                 ))}

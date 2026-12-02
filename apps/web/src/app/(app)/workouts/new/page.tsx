@@ -12,13 +12,13 @@ import { WorkoutForm } from "./workout-form";
 export default async function NewWorkoutPage({ searchParams }: PageProps<"/workouts/new">) {
   const t = await getTranslations("Entry");
   return (
-    <>
+    <div className="flex flex-1 flex-col gap-3">
       {/* Back (44 px) | title | an equal empty slot, so the title stays centred and wraps instead of touching the arrow. */}
       <div className="flex items-center gap-3">
         <Link href="/" aria-label={t("back")} className={`${iconButtonClasses} shrink-0`}>
           <ChevronLeft aria-hidden />
         </Link>
-        <h1 className="min-w-0 flex-1 text-balance text-center text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+        <h1 className="min-w-0 flex-1 text-balance text-center text-page-title">
           {t("title")}
         </h1>
         <span aria-hidden className="w-11 shrink-0" />
@@ -27,7 +27,7 @@ export default async function NewWorkoutPage({ searchParams }: PageProps<"/worko
         {/* searchParams is request data: handed down unopened and read behind the Suspense boundary. */}
         <Form searchParams={searchParams} />
       </Suspense>
-    </>
+    </div>
   );
 }
 

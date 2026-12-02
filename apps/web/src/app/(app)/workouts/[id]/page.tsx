@@ -44,7 +44,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
   const number = (value: number) => format.number(value, { maximumFractionDigits: 2 });
 
   return (
-    <>
+    <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <Link href={backHref} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3 font-semibold text-ink">
           <ChevronLeft aria-hidden className="size-5" />
@@ -62,10 +62,10 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
         />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <h1 id="workout-title" tabIndex={-1} className="text-balance outline-none text-3xl font-bold tracking-tight">{title}</h1>
-        <p className="text-lg">{longDate}</p>
-        <p className="text-muted">{workout.location.name}</p>
+      <div className="flex flex-col">
+        <h1 id="workout-title" tabIndex={-1} className="text-balance outline-none text-page-title">{title}</h1>
+        <p className="text-base">{longDate}</p>
+        <p className="text-meta text-muted">{workout.location.name}</p>
       </div>
 
       <Link href={editHref(workout.id, week)} className={buttonVariants({ variant: "primary", fullWidth: true })}>
@@ -77,51 +77,51 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
         const perSide = exercise.loadMode === "per_side";
         const name = locale === "es" ? exercise.nameEs : exercise.nameEn;
         return (
-          <section key={index} aria-labelledby={`exercise-${index}`} className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4">
-            <h2 id={`exercise-${index}`} className="text-xl font-bold break-words">
+          <section key={index} aria-labelledby={`exercise-${index}`} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
+            <h2 id={`exercise-${index}`} className="text-item-title break-words">
               {name}
             </h2>
-            <table className="w-full text-left">
+            <table className="w-full border-separate border-spacing-y-1 text-left">
               <caption className="sr-only">{t("setsFor", { exercise: name })}</caption>
               <thead>
-                <tr className="border-b border-line text-sm font-semibold uppercase text-muted">
-                  <th scope="col" className="w-16 pb-2 font-semibold">{t("colSet")}</th>
-                  <th scope="col" className="pb-2 font-semibold">{t("colWeight")}</th>
-                  <th scope="col" className="pb-2 font-semibold">{t("colReps")}</th>
+                <tr className="text-meta font-semibold uppercase text-muted">
+                  <th scope="col" className="w-16 border-b border-line pb-1 font-semibold">{t("colSet")}</th>
+                  <th scope="col" className="border-b border-line pb-1 font-semibold">{t("colWeight")}</th>
+                  <th scope="col" className="border-b border-line pb-1 font-semibold">{t("colReps")}</th>
                 </tr>
               </thead>
               <tbody>
                 {exercise.sets.map((set) => (
-                  <tr key={set.setNumber} className="border-b border-line last:border-b-0">
-                    <td className="py-2">
-                      <SetNumberMark number={set.setNumber} setType={set.setType} marker={set.setType === "normal" ? null : t(`setTypeMarker.${set.setType}`)} />
+                  <tr key={set.setNumber}>
+                    <td>
+                      <SetNumberMark className="h-8 min-w-9" number={set.setNumber} setType={set.setType} marker={set.setType === "normal" ? null : t(`setTypeMarker.${set.setType}`)} />
                       {/* The marker is drawn text; this is the set number and full type for screen readers. */}
                       <span className="sr-only">{t("setNumberLabel", { number: set.setNumber, type: t(`setTypeName.${set.setType}`) })}</span>
                     </td>
                     {/* Each set shows its OWN unit: a workout can mix kg and lb (rule 4). */}
-                    <td className="py-3 tabular-nums">
+                    <td className="tabular-nums">
                       {t(perSide ? "weightPerSide" : "weight", { value: number(set.weight.value), unit: set.weight.unit })}
                     </td>
-                    <td className="py-3">
+                    <td>
                       <span className="tabular-nums">{set.reps}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {exercise.note && <p className="whitespace-pre-wrap break-words text-muted">{t("note", { note: exercise.note })}</p>}
+            {exercise.note && <p className="whitespace-pre-wrap break-words text-meta text-muted">{t("note", { note: exercise.note })}</p>}
           </section>
         );
       })}
 
       {workout.notes && (
         <section aria-labelledby="workout-notes" className="flex flex-col gap-1">
-          <h2 id="workout-notes" className="text-xl font-bold">
+          <h2 id="workout-notes" className="text-item-title">
             {t("notes")}
           </h2>
           <p className="whitespace-pre-wrap break-words text-muted">{workout.notes}</p>
         </section>
       )}
-    </>
+    </div>
   );
 }

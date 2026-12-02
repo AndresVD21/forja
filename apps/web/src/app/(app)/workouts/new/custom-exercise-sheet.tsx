@@ -118,7 +118,7 @@ export function CustomExerciseSheet({ initialName, onCreated, onCancel, onCloseA
         </div>
       }
     >
-      <div aria-busy={pending} className="flex flex-col gap-4">
+      <div aria-busy={pending} className="flex flex-col gap-3">
         <TextField
           label={n("name")}
           value={form.name}
@@ -189,8 +189,8 @@ export function CustomExerciseSheet({ initialName, onCreated, onCancel, onCloseA
 
         {/* Native radios, none checked at first: the person must choose; equipment never does it for them. */}
         <fieldset className="flex flex-col gap-2" disabled={pending}>
-          <legend className="text-xl font-bold">{n("loadHeading")}</legend>
-          <p className="text-base text-muted">{n("loadHelp")}</p>
+          <legend className="text-item-title">{n("loadHeading")}</legend>
+          <p className="text-meta text-muted">{n("loadHelp")}</p>
           <ModeCard
             name={loadGroupId}
             checked={form.loadMode === "total"}
@@ -273,7 +273,7 @@ function ModeCard({
   return (
     // The whole card is the label, so the tap target is the full card. The radio's accessible name is only the
     // title (aria-labelledby); the help text is its description.
-    <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3", checked ? "border-2 border-accent" : "border-field")}>
+    <label className={cn("flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2", checked ? "border-2 border-accent" : "border-field")}>
       <input
         type="radio"
         name={name}
@@ -284,8 +284,8 @@ function ModeCard({
         className="mt-1 size-5 shrink-0 accent-accent"
       />
       <span className="flex min-w-0 flex-col">
-        <span id={`${id}-title`} className="text-lg font-semibold">{title}</span>
-        <span id={`${id}-help`} className="text-base text-muted">{help}</span>
+        <span id={`${id}-title`} className="text-base font-semibold">{title}</span>
+        <span id={`${id}-help`} className="text-meta text-muted">{help}</span>
       </span>
     </label>
   );

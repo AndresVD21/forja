@@ -26,13 +26,13 @@ export function SetNumberMark({ number, setType, marker, className }: Props) {
     <span
       aria-hidden
       className={cn(
-        "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border px-2 text-lg font-semibold tabular-nums",
+        "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border px-2 text-base font-semibold tabular-nums",
         tone[setType],
         className,
       )}
     >
       {number}
-      {marker && <span className="text-sm font-bold">{marker}</span>}
+      {marker && <span className="text-meta font-bold">{marker}</span>}
     </span>
   );
 }

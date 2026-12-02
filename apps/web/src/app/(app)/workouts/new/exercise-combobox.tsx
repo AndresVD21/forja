@@ -97,8 +97,8 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
   }
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-xl font-bold">
+    <div className="flex flex-col gap-1">
+      <Label htmlFor={id} className="text-item-title font-bold">
         {t("exerciseName")}
       </Label>
       <div className="relative">
@@ -127,7 +127,7 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
           onFocus={() => setFocused(true)}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
-          className={cn("h-12 w-full rounded-xl border border-field bg-surface pl-10 pr-14 text-base text-ink placeholder:text-muted", invalidFieldClasses)}
+          className={cn("h-11 w-full rounded-xl border border-field bg-surface pl-10 pr-14 text-base text-ink placeholder:text-muted", invalidFieldClasses)}
         />
         {text !== "" && (
           <div className="absolute inset-y-0 right-1 flex items-center">
@@ -184,7 +184,7 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
             <Plus aria-hidden className="size-5 shrink-0" />
             <span className="flex min-w-0 flex-col">
               <span className="break-words text-base font-semibold">{t("useName", { name: text.trim() })}</span>
-              <span className="text-sm">{t("useNameHelp")}</span>
+              <span className="text-meta">{t("useNameHelp")}</span>
             </span>
           </li>
         )}
@@ -195,7 +195,7 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
         {open ? t("suggestionsAvailable", { count: optionCount }) : ""}
       </p>
 
-      {canUseName && <p className="text-sm text-muted">{t("noMatch")}</p>}
+      {canUseName && <p className="text-meta text-muted">{t("noMatch")}</p>}
       {problem && (
         <FieldError id={`${id}-problem`}>{problem}</FieldError>
       )}

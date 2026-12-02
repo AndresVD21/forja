@@ -11,13 +11,13 @@ type SelectFieldProps = Omit<ComponentProps<"select">, "id"> & { label: string }
 export function SelectField({ label, className, children, ...selectProps }: SelectFieldProps) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1">
       <Label htmlFor={id}>{label}</Label>
       <div className="relative">
         <select
           id={id}
           className={cn(
-            "h-12 w-full appearance-none rounded-xl border border-field bg-surface pl-3 pr-10 text-base text-ink",
+            "h-11 w-full appearance-none rounded-xl border border-field bg-surface pl-3 pr-10 text-base text-ink",
             invalidFieldClasses,
             className,
           )}

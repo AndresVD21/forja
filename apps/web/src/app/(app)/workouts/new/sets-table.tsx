@@ -41,7 +41,10 @@ const inputClasses =
   invalidFieldClasses;
 
 // Set number (a button, with its type marker), weight, reps.
-const columns = "grid-cols-[3.75rem_minmax(0,1fr)_minmax(0,1fr)]";
+// The two bulk buttons share a line; their labels may wrap (Spanish does), so the height is a minimum.
+const bulkButton = "min-h-11 px-2 py-1.5 text-meta leading-tight";
+
+const columns = "grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)]";
 
 export function SetsTable({ draft, exerciseName, perSide, editing, problems, disabled, onChange }: Props) {
   const t = useTranslations("Entry");
@@ -123,11 +126,11 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-2 pb-3">
-        <Button variant="outline" fullWidth disabled={disabled} aria-label={t("markWorkingFailureFor", { exercise: exerciseName })} onClick={() => bulk(markWorkingSetsToFailure, "announceMarked")}>
+      <div className="grid grid-cols-2 gap-2 pb-2">
+        <Button variant="outline" fullWidth className={bulkButton} disabled={disabled} aria-label={t("markWorkingFailureFor", { exercise: exerciseName })} onClick={() => bulk(markWorkingSetsToFailure, "announceMarked")}>
           {t("markWorkingFailure")}
         </Button>
-        <Button variant="outline" fullWidth disabled={disabled} aria-label={t("clearFailureFor", { exercise: exerciseName })} onClick={() => bulk(clearFailureMarks, "announceCleared")}>
+        <Button variant="outline" fullWidth className={bulkButton} disabled={disabled} aria-label={t("clearFailureFor", { exercise: exerciseName })} onClick={() => bulk(clearFailureMarks, "announceCleared")}>
           {t("clearFailure")}
         </Button>
       </div>
@@ -136,17 +139,18 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
         {announcement}
       </p>
 
-      <div className={cn("grid gap-2 border-b border-line pb-2 text-sm font-semibold uppercase text-muted", columns)}>
+      <div className={cn("grid gap-2 border-b border-line pb-1 text-meta font-semibold uppercase text-muted", columns)}>
         <span className="min-w-0 break-words">{t("colSet")}</span>
         <span className="min-w-0 break-words">{weightHeader}</span>
         <span className="min-w-0 break-words">{t("colReps")}</span>
       </div>
+      <div className="flex flex-col gap-1 pt-1">
       {sets.map((set, index) => {
         const number = index + 1;
         const unitDescriptionId = `${baseId}-unit-${set.key}`;
         const problemId = `${baseId}-problem-${set.key}`;
         return (
-          <div key={set.key} className="border-b border-line py-2">
+          <div key={set.key}>
             <div className={cn("grid items-center gap-2", columns)}>
               {/* The number is the way into the details sheet (type, unit, delete). Its name carries the type. */}
               <button
@@ -181,7 +185,7 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
                 />
                 {/* The unit sits next to the value, so rows in different units are never ambiguous.
                     Screen readers skip it, so the same information is given as the input's description. */}
-                <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted">
+                <span aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-meta text-muted">
                   {set.unit}
                 </span>
                 <span id={unitDescriptionId} className="sr-only">
@@ -209,16 +213,17 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
           </div>
         );
       })}
+      </div>
 
-      <Button variant="text" className="mt-1 self-start px-0" disabled={disabled} onClick={() => onChange(addSet(draft))}>
+      <Button variant="text" className="self-start px-0" disabled={disabled} onClick={() => onChange(addSet(draft))}>
         <Plus aria-hidden className="size-5" />
         {t("addSet")}
       </Button>
 
       {/* Stays until every deleted row is restored (or the draft goes away): no timer, so it cannot vanish unseen. */}
       {draft.deleted.length > 0 && (
-        <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-page px-3 py-1">
-          <span className="font-medium">{t("setRemoved")}</span>
+        <div className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-page px-3 py-1">
+          <span className="text-meta font-medium">{t("setRemoved")}</span>
           <Button ref={undoButton} variant="outline" disabled={disabled} aria-label={t("undoFor", { exercise: exerciseName })} onClick={handleUndo}>
             {t("undo")}
           </Button>

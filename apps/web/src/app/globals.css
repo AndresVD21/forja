@@ -100,3 +100,24 @@ body {
  * Numbers in set entry: Tailwind's built-in `tabular-nums` utility gives equal-width digits,
  * so columns of weights and reps line up. No custom utility needed.
  */
+
+/*
+ * Workout type scale (decision 0012). Three named sizes so the workout pages agree and nobody types a magic
+ * number: page titles 24 px, exercise names 18 px, column labels and secondary text 14 px. Editable inputs stay
+ * at 16 px (text-base) because iOS Safari zooms into anything smaller. rem, not px, so browser text zoom works.
+ */
+@utility text-page-title {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+@utility text-item-title {
+  font-size: 1.125rem;
+  line-height: 1.3;
+  font-weight: 700;
+}
+@utility text-meta {
+  font-size: 0.875rem;
+  line-height: 1.25;
+}

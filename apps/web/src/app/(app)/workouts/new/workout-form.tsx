@@ -58,7 +58,7 @@ type Props = {
 //   field is empty, another iOS quirk of appearance-none date inputs). text-left because iOS centres the value.
 // - Check on a real iPhone or the iOS Simulator; Chrome cannot reproduce it.
 const DATE_INPUT_CLASSES =
-  "flex h-12 w-full appearance-none items-center rounded-xl border border-field bg-surface px-3 py-0 pr-12 text-left text-base text-ink tabular-nums " +
+  "flex h-11 w-full appearance-none items-center rounded-xl border border-field bg-surface px-3 py-0 pr-12 text-left text-base text-ink tabular-nums " +
   "[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 " +
   "[&::-webkit-date-and-time-value]:min-h-6 [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-6";
 
@@ -328,9 +328,9 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
   }
 
   return (
-    <div ref={formRoot} className="flex flex-1 flex-col gap-4">
+    <div ref={formRoot} className="flex flex-1 flex-col gap-3">
       {saved && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-2">
           <Button
             ref={cancelButton}
             variant="outline"
@@ -341,7 +341,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
             <ChevronLeft aria-hidden className="size-5" />
             {t("cancelEdit")}
           </Button>
-          <h1 id="edit-title" tabIndex={-1} className="text-3xl font-bold tracking-tight outline-none">
+          <h1 id="edit-title" tabIndex={-1} className="text-page-title outline-none">
             {t("editTitle")}
           </h1>
         </div>
@@ -349,7 +349,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
 
       {/* A labelled, bordered control with a calendar icon (decision 0009): it used to look like a title and was
           not found. Future dates are blocked by max. */}
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <Label htmlFor={dateId}>{t("date")}</Label>
         <div className="relative">
           <input
@@ -371,7 +371,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <SelectField ref={gymSelect} label={t("gym")} value={locationId} aria-invalid={attempted && gymProblem ? true : undefined} aria-describedby={showGymProblem ? gymProblemId : undefined} onChange={(event) => setLocationId(event.target.value)}>
             {/* No gym until the person picks one: gyms are shared, so the first A-Z may be someone else's. */}
@@ -448,12 +448,12 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
       </Button>
 
       {/* Pinned to the bottom of the screen; it is the last thing in the page flow, so it never covers a row. */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-line bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-3">
+      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-line bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
         {attempted && !canSave && (
           <FieldError>{t("problems.problemsToFix", { count: problemCount })}</FieldError>
         )}
         {saveError && (
-          <div role="alert" className="flex flex-col items-start gap-2 text-sm font-medium text-ink">
+          <div role="alert" className="flex flex-col items-start gap-2 text-meta font-medium text-ink">
             {/* "stale" only exists when editing, so it has no entry under errors. */}
             <p>{saved || saveError === "stale" ? t(`editErrors.${saveError}`) : t(`errors.${saveError}`)}</p>
             {saved && saveError === "stale" && (
@@ -472,7 +472,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
         )}
         {/* Edit mode, nothing changed: Save is off, and this says why (it is also the button's description). */}
         {saved && !changed && !saving && (
-          <p id={noChangesId} className="text-sm font-medium text-muted">
+          <p id={noChangesId} className="text-meta font-medium text-muted">
             {t("noChanges")}
           </p>
         )}

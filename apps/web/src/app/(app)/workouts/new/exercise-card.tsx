@@ -89,7 +89,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
   const lastTime = useLastTime(lastTimeExerciseId(editing, draft.exerciseId), locationId);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-4">
+    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <ExerciseCombobox
@@ -120,7 +120,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
       </p>
 
       <div className="flex items-center justify-between gap-3">
-        <span className="font-medium">{perSide ? t("plateLabel") : t("weightLabel")}</span>
+        <span className="text-meta font-medium">{perSide ? t("plateLabel") : t("weightLabel")}</span>
         <SegmentedControl<Unit>
           label={perSide ? t("plateLabel") : t("weightLabel")}
           value={draft.unit}
@@ -133,7 +133,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
       </div>
 
       {/* The reference stays on its own line, never inside the inputs (no pre-fill in M3). */}
-      {lastTime?.failed && <p className="rounded-xl bg-page px-3 py-2 text-sm text-muted">{t("errors.server_error")}</p>}
+      {lastTime?.failed && <p className="rounded-xl bg-page px-3 py-1.5 text-meta text-muted">{t("errors.server_error")}</p>}
       {lastTime?.lastTime && exercise && <LastTimeLine lastTime={lastTime.lastTime} exercise={exercise} />}
 
       <SetsTable
@@ -164,7 +164,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
           {t("addNote")}
         </Button>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1">
           <Label htmlFor={noteId}>{t("note")}</Label>
           <textarea
             id={noteId}
@@ -250,5 +250,5 @@ function LastTimeLine({ lastTime, exercise }: { lastTime: LastTime; exercise: En
         ? t("referenceNoteElsewhere", { weight: describe(lastTime.weight), gym: lastTime.locationName })
         : t("referenceNote", { weight: describe(lastTime.weight) });
   }
-  return <p className="rounded-xl bg-page px-3 py-2 text-sm text-muted">{text}</p>;
+  return <p className="rounded-xl bg-page px-3 py-1.5 text-meta text-muted">{text}</p>;
 }

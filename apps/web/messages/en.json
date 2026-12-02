@@ -310,6 +310,7 @@
     "notFoundTitle": "Workout not found",
     "notFoundText": "It may have been deleted, or it does not exist.",
     "workoutFallback": "Workout",
+    "setNumberLabel": "Set {number}, {type}",
     "setTypeName": {
       "warm_up": "Warm-up",
       "normal": "Normal",

@@ -95,8 +95,8 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
                   <tr key={set.setNumber} className="border-b border-line last:border-b-0">
                     <td className="py-2">
                       <SetNumberMark number={set.setNumber} setType={set.setType} marker={set.setType === "normal" ? null : t(`setTypeMarker.${set.setType}`)} />
-                      {/* The marker is drawn text; this is the full type for screen readers. */}
-                      <span className="sr-only">{t(`setTypeName.${set.setType}`)}</span>
+                      {/* The marker is drawn text; this is the set number and full type for screen readers. */}
+                      <span className="sr-only">{t("setNumberLabel", { number: set.setNumber, type: t(`setTypeName.${set.setType}`) })}</span>
                     </td>
                     {/* Each set shows its OWN unit: a workout can mix kg and lb (rule 4). */}
                     <td className="py-3 tabular-nums">

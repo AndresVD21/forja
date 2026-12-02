@@ -310,6 +310,7 @@
     "notFoundTitle": "Entrenamiento no encontrado",
     "notFoundText": "Puede que se haya eliminado, o que no exista.",
     "workoutFallback": "Entrenamiento",
+    "setNumberLabel": "Serie {number}, {type}",
     "setTypeName": {
       "warm_up": "Calentamiento",
       "normal": "Normal",

@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { inviteToken, freshEmail } from "../support/invites";
 import { BASE_URL } from "../support/env";
 import { signIn } from "../support/helpers";
-import { pickExercise } from "../support/helpers";
+import { pickExercise, setButton } from "../support/helpers";
 import {
   daysBefore,
   detailRow,
@@ -19,9 +19,11 @@ import {
 // retries or --repeat-each. Workouts are made through the real entry form; what is checked afterwards is what a
 // person sees on the detail page, in the editor and in the history.
 
-// Next keeps visited pages hidden in the DOM (Cache Components), so a badge on the page we came from can still be
-// there: count only what a person can see.
-const failureBadges = (page: Page) => page.getByText("Failure", { exact: true }).locator("visible=true");
+// Next keeps visited pages hidden in the DOM (Cache Components), so a mark on the page we came from can still be
+// there: count only what a person can see. On the detail page the full type is hidden text in each row (the F is
+// drawn and hidden from screen readers); in the editor it is part of the set-number button's name.
+const failureBadges = (page: Page) => page.getByRole("table").getByText(/^Set \d+, To failure$/).locator("visible=true");
+const failureButtons = (page: Page) => page.getByRole("button", { name: /^Set \d+, .*, to failure$/ });
 const status = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
 
 test("open from a past week: the detail shows date, gym, day and every set with its own unit and badge", async ({ page }) => {
@@ -49,9 +51,10 @@ test("open from a past week: the detail shows date, gym, day and every set with 
   await expect(detailRow(page, w.name, 3)).toContainText("40 kg / side");
   await expect(detailRow(page, w.name, 1).getByRole("cell").last()).toHaveText("10");
   await expect(detailRow(page, w.name, 2).getByRole("cell").last()).toHaveText("8");
-  // The Failure badge is on set 3 only (text, not just colour).
+  // The failure mark is on set 3 only (a letter and hidden full text, not just colour).
   await expect(failureBadges(page)).toHaveCount(1);
-  await expect(detailRow(page, w.name, 3).getByText("Failure", { exact: true })).toBeVisible();
+  await expect(detailRow(page, w.name, 3).getByText("Set 3, To failure", { exact: true })).toBeVisible();
+  await expect(detailRow(page, w.name, 3).getByRole("cell").first()).toContainText("F");
 
   // Back to history returns to that same week, not to the current one.
   await page.getByRole("link", { name: "Back to history" }).click();
@@ -81,8 +84,8 @@ test("edit round-trip: every saved value is shown, edits are saved, the date mov
   await expectEditRow(page, 1, "40", "10", "kg");
   await expectEditRow(page, 2, "90", "8", "lb");
   await expectEditRow(page, 3, "40", "6", "kg");
-  await expect(failureBadges(page)).toHaveCount(1);
-  await expect(page.getByLabel("Set 3 weight", { exact: true })).toHaveAccessibleDescription(/Failure/);
+  await expect(failureButtons(page)).toHaveCount(1);
+  await expect(setButton(page, 3, w.name, "to failure")).toBeVisible();
   await expect(page.getByText(/Last at |From your notes/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Save changes" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save workout" })).toHaveCount(0);
@@ -90,15 +93,15 @@ test("edit round-trip: every saved value is shown, edits are saved, the date mov
   // Change a weight.
   await page.getByLabel("Set 1 weight", { exact: true }).fill("42,5");
   // Mark set 1 to failure through its sheet; the sheet says changes stay until Save changes.
-  await page.getByRole("button", { name: `Set 1 details for ${w.name}`, exact: true }).click();
+  await setButton(page, 1, w.name).click();
   const sheet = page.getByRole("dialog", { name: "Set 1", exact: true });
   await expect(sheet.getByText("Changes stay in this draft until Save changes.")).toBeVisible();
-  await sheet.getByRole("switch", { name: "To failure" }).click();
+  await sheet.getByRole("radio", { name: /^To failure/ }).check();
   await sheet.getByRole("button", { name: "Done", exact: true }).click();
-  await expect(failureBadges(page)).toHaveCount(2);
+  await expect(failureButtons(page)).toHaveCount(2);
 
   // Delete set 2 and take it back with Undo.
-  await page.getByRole("button", { name: `Set 2 details for ${w.name}`, exact: true }).click();
+  await setButton(page, 2, w.name).click();
   await page.getByRole("dialog", { name: "Set 2", exact: true }).getByRole("button", { name: "Delete set" }).click();
   await expect(page.getByLabel(/^Set \d+ weight$/)).toHaveCount(2);
   await page.getByRole("button", { name: `Undo set removal for ${w.name}` }).click();
@@ -118,9 +121,9 @@ test("edit round-trip: every saved value is shown, edits are saved, the date mov
   );
   await expect(page.getByText(newLong, { exact: true })).toBeVisible();
   await expect(detailRow(page, w.name, 1)).toContainText("42.5 kg / side");
-  await expect(detailRow(page, w.name, 1).getByText("Failure", { exact: true })).toBeVisible();
+  await expect(detailRow(page, w.name, 1).getByText("Set 1, To failure", { exact: true })).toBeVisible();
   await expect(detailRow(page, w.name, 2)).toContainText("90 lb / side");
-  await expect(detailRow(page, w.name, 3).getByText("Failure", { exact: true })).toBeVisible();
+  await expect(detailRow(page, w.name, 3).getByText("Set 3, To failure", { exact: true })).toBeVisible();
   await expect(failureBadges(page)).toHaveCount(2);
 
   // The history shows the workout on its new day (and no longer on the old one).
@@ -211,7 +214,7 @@ test("a blocked save keeps the draft and the Undo history", async ({ page }) => 
   await openEdit(page);
 
   // Delete set 3, then half-empty set 2: saving is blocked on the page.
-  await page.getByRole("button", { name: `Set 3 details for ${w.name}`, exact: true }).click();
+  await setButton(page, 3, w.name).click();
   await page.getByRole("dialog", { name: "Set 3", exact: true }).getByRole("button", { name: "Delete set" }).click();
   await page.getByLabel("Set 2 reps", { exact: true }).fill("");
   await page.getByLabel("Set 1 weight", { exact: true }).fill("44");
@@ -448,8 +451,8 @@ test("Spanish: the detail, the editor's save and the delete dialog", async ({ pa
     const table = p.getByRole("table", { name: `Series de ${w.name}` });
     await expect(table.getByRole("row").nth(1)).toContainText(/40 kg \/ lado/);
     await expect(table.getByRole("row").nth(2)).toContainText(/90 lb \/ lado/);
-    await expect(table.getByRole("row").nth(3).getByText("Fallo", { exact: true })).toBeVisible();
-    await expect(p.getByText("Failure")).toHaveCount(0);
+    await expect(table.getByRole("row").nth(3).getByText("Serie 3, Al fallo", { exact: true })).toBeVisible();
+    await expect(p.getByText("To failure")).toHaveCount(0);
 
     // Edit and save in Spanish.
     await p.getByRole("link", { name: "Editar entrenamiento" }).click();

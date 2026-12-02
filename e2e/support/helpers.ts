@@ -57,3 +57,20 @@ export async function fillSets(page: Page, sets: Array<[weight: string, reps: st
     await page.getByLabel(labels.reps(index + 1), { exact: true }).fill(reps);
   }
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The set-number button that opens a row's details sheet (decision 0013). Its accessible name carries the
+ * current type ("Set 2, Incline Barbell Press, to failure"), so the type is optional: without it the button
+ * is found whatever the type is, which keeps a test from depending on the state it is about to change.
+ */
+export function setButton(page: Page, number: number, exercise: string, type?: string, lang: "en" | "es" = "en") {
+  const word = lang === "es" ? "Serie" : "Set";
+  const tail = type === undefined ? "" : `${escapeRegExp(type)}$`;
+  return page.getByRole("button", { name: new RegExp(`^${word} ${number}, ${escapeRegExp(exercise)}, ${tail}`) });
+}
+
+/** How many set-number buttons currently have the given type in their name (e.g. "to failure"). */
+export const countOfType = (page: Page, type: string) =>
+  page.getByRole("button", { name: new RegExp(`^(Set|Serie) \\d+, .*, ${escapeRegExp(type)}$`) });

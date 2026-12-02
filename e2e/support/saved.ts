@@ -3,7 +3,19 @@
 // meets another test's data, even with retries or --repeat-each.
 import { expect, type Locator, type Page } from "@playwright/test";
 import { createExerciseThroughSheet, openEntry, uniqueName } from "./entry";
-import { fillSets } from "./helpers";
+import { fillSets, pickExercise, setButton } from "./helpers";
+
+/** The radio labels of the details sheet, in English. */
+export type SetTypeLabel = "Warm-up" | "Normal" | "To failure";
+
+/** Opens the set's sheet, picks the type, closes it with Done. */
+export async function chooseSetType(page: Page, number: number, exercise: string, type: SetTypeLabel) {
+  await setButton(page, number, exercise).click();
+  const sheet = page.getByRole("dialog", { name: `Set ${number}`, exact: true });
+  await sheet.getByRole("radio", { name: new RegExp(`^${type}`) }).check();
+  await sheet.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(sheet).toBeHidden();
+}
 
 const DAY_MS = 86_400_000;
 
@@ -60,30 +72,45 @@ export type LoggedWorkout = { name: string; date: string; gym: string; day: stri
  */
 export async function logWorkout(
   page: Page,
-  opts: { date?: string; gym?: string; day?: string; sets?: Array<[string, string]>; label?: string } = {},
+  opts: {
+    date?: string;
+    gym?: string;
+    day?: string;
+    sets?: Array<[string, string]>;
+    label?: string;
+    /** Type of each given set (with `sets`); missing entries stay Normal. */
+    types?: Array<SetTypeLabel | undefined>;
+    /** Log another workout for an exercise a previous call created, instead of creating a new one. */
+    reuse?: string;
+  } = {},
 ): Promise<LoggedWorkout> {
   const date = opts.date ?? uniquePastDate();
   const gym = opts.gym ?? "SmartFit Valle del Lili";
   const day = opts.day ?? "Chest";
-  const name = uniqueName(opts.label ?? "saved");
+  const name = opts.reuse ?? uniqueName(opts.label ?? "saved");
   await openEntry(page, gym);
   await page.getByLabel("Workout date", { exact: true }).fill(date);
   await page.getByLabel("Training day", { exact: true }).selectOption({ label: day });
-  await createExerciseThroughSheet(page, name, "per_side");
+  if (opts.reuse) await pickExercise(page, name, name);
+  else await createExerciseThroughSheet(page, name, "per_side");
   const sets = opts.sets ?? [["40", "10"], ["90", "8"], ["40", "6"]];
   await fillSets(page, sets);
 
   if (!opts.sets) {
     // Row 2 in pounds (keeping the typed number), row 3 to failure.
-    await page.getByRole("button", { name: `Set 2 details for ${name}`, exact: true }).click();
+    await setButton(page, 2, name).click();
     let sheet = page.getByRole("dialog", { name: "Set 2", exact: true });
     await sheet.getByRole("radio", { name: "Pounds" }).click();
     await sheet.getByRole("button", { name: "Apply unit change" }).click();
     await sheet.getByRole("button", { name: "Done", exact: true }).click();
-    await page.getByRole("button", { name: `Set 3 details for ${name}`, exact: true }).click();
+    await setButton(page, 3, name).click();
     sheet = page.getByRole("dialog", { name: "Set 3", exact: true });
-    await sheet.getByRole("switch", { name: "To failure" }).click();
+    await sheet.getByRole("radio", { name: /^To failure/ }).check();
     await sheet.getByRole("button", { name: "Done", exact: true }).click();
+  }
+
+  for (const [index, type] of (opts.types ?? []).entries()) {
+    if (type && type !== "Normal") await chooseSetType(page, index + 1, name, type);
   }
 
   await page.getByRole("button", { name: "Save workout" }).click();

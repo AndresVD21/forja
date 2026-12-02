@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openEntry, uniqueName } from "../support/entry";
-import { SET_LABELS, fillSets, pickExercise } from "../support/helpers";
+import { SET_LABELS, countOfType, fillSets, pickExercise, setButton } from "../support/helpers";
 
 // Spanish copy of the two new sheets (labels from docs/assets/m3-pages/README.md and messages/es.json).
 // Nothing is saved, so these tests share no data with others.
@@ -11,13 +11,13 @@ test("Spanish: the set details sheet", async ({ page }) => {
   await fillSets(page, [["20", "10"], ["25", "8"]], "es");
   const exercise = "Press inclinado con barra";
 
-  await page.getByRole("button", { name: `Detalles de la serie 1 de ${exercise}`, exact: true }).click();
+  await setButton(page, 1, exercise, undefined, "es").click();
   const sheet = page.getByRole("dialog", { name: "Serie 1", exact: true });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText("Los cambios quedan en este borrador hasta Guardar entrenamiento.")).toBeVisible();
 
-  const toFailure = sheet.getByRole("switch", { name: "Al fallo" });
-  await toFailure.click();
+  const toFailure = sheet.getByRole("radio", { name: /^Al fallo/ });
+  await toFailure.check();
   await expect(toFailure).toBeChecked();
 
   await sheet.getByRole("radiogroup", { name: "Unidad de esta serie" }).getByRole("radio", { name: "Libras" }).click();
@@ -35,15 +35,15 @@ test("Spanish: the set details sheet", async ({ page }) => {
   await expect(sheet).toBeHidden();
   // 20 kg is 44.09 lb; the decimal separator follows the language, so accept either.
   await expect(page.getByLabel(SET_LABELS.es.weight(1), { exact: true })).toHaveValue(/^44[.,]09$/);
-  await expect(page.getByText("Al fallo", { exact: true })).toHaveCount(1); // the badge
+  await expect(countOfType(page, "al fallo")).toHaveCount(1); // set 1 is typed to failure
 
-  await page.getByRole("button", { name: `Marcar todas las series al fallo en ${exercise}` }).click();
-  await expect(page.getByText("Al fallo", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: `Marcar series de trabajo al fallo en ${exercise}` }).click();
+  await expect(countOfType(page, "al fallo").first()).toBeVisible();
   await page.getByRole("button", { name: `Quitar marcas de fallo en ${exercise}` }).click();
-  await expect(page.getByText("Al fallo", { exact: true })).toHaveCount(0);
+  await expect(countOfType(page, "al fallo")).toHaveCount(0);
 
   // Delete and Undo.
-  await page.getByRole("button", { name: `Detalles de la serie 2 de ${exercise}`, exact: true }).click();
+  await setButton(page, 2, exercise, undefined, "es").click();
   await page.getByRole("button", { name: "Eliminar serie" }).click();
   await expect(page.getByText("Serie eliminada", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: `Deshacer la eliminación de una serie de ${exercise}` }).click();

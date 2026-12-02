@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BASE_URL } from "../support/env";
 import { openEntry } from "../support/entry";
-import { fillSets, pickExercise, signIn } from "../support/helpers";
+import { fillSets, pickExercise, setButton, signIn } from "../support/helpers";
 import { daysBefore, logWorkout, mondayOf, openDetail, openEdit, todayIso } from "../support/saved";
 
 // The pre-M4 polish (commit cd0fa5e): the "Today" link in the history, Save disabled until an edit changes
@@ -97,7 +97,7 @@ test.describe("edit mode: Save is disabled until something changes", () => {
     await expect(save).toBeDisabled();
 
     // ... and a deleted set restored with Undo.
-    await page.getByRole("button", { name: `Set 3 details for ${w.name}`, exact: true }).click();
+    await setButton(page, 3, w.name).click();
     await page.getByRole("dialog", { name: "Set 3", exact: true }).getByRole("button", { name: "Delete set" }).click();
     await expect(save).toBeEnabled();
     await page.getByRole("button", { name: `Undo set removal for ${w.name}` }).click();

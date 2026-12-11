@@ -35,13 +35,21 @@ export function convertWeight(w: Readonly<Weight>, to: Unit): Weight {
   return { value: convert(w.value, w.unit, to), unit: to };
 }
 
-export const LOAD_MODES = ["total", "per_side"] as const;
+/**
+ * How a set's weight is read. `total`: the whole load. `per_side`: plates on one side, bar excluded.
+ * `bodyweight`: the ADDED load only, 0 meaning body weight alone (decision 0015); the body itself is
+ * never stored, so there is no total load to compute for it.
+ */
+export const LOAD_MODES = ["total", "per_side", "bodyweight"] as const;
 export const LoadModeSchema = z.enum(LOAD_MODES);
 export type LoadMode = z.infer<typeof LoadModeSchema>;
 
-/** Smallest increase available: whole-weight jumps for total loads, one plate pair step for per-side loads. */
+/**
+ * Smallest increase available: whole-weight jumps for total loads, one plate pair step for per-side loads.
+ * Bodyweight exercises add a belt, vest or dumbbell as one whole weight, so they step like total loads.
+ */
 export function defaultWeightStep(unit: Unit, loadMode: LoadMode): number {
-  if (loadMode === "total") return unit === "kg" ? 2.5 : 5;
+  if (loadMode === "total" || loadMode === "bodyweight") return unit === "kg" ? 2.5 : 5;
   return unit === "kg" ? 1.25 : 2.5;
 }
 

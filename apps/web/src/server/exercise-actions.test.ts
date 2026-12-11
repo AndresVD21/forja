@@ -11,9 +11,16 @@ beforeAll(async () => {
 afterEach(() => vi.restoreAllMocks());
 
 const total = { name: "Landmine press", muscleGroup: "shoulders", equipment: "other", defaultUnit: "kg", loadMode: "total" };
+const bodyweight = { name: "Ring dips", muscleGroup: "triceps", equipment: "bodyweight", defaultUnit: "kg", loadMode: "bodyweight" };
 const perSide = { name: "Hammer squat", muscleGroup: "legs", equipment: "machine", defaultUnit: "lb", loadMode: "per_side", barWeight: { value: 45, unit: "lb" } };
 
 describe("createExercise", () => {
+  it("creates a private bodyweight exercise with no bar and the default step", async () => {
+    const r = await createExerciseFor(t.db, t.userA, bodyweight);
+    expect(r.ok && r.created).toBe(true);
+    if (r.ok) expect(r.exercise).toMatchObject({ loadMode: "bodyweight", defaultUnit: "kg", weightStep: 2.5, barWeight: null });
+  });
+
   it("creates a private total-load exercise with the default step", async () => {
     const r = await createExerciseFor(t.db, t.userA, total);
     expect(r.ok && r.created).toBe(true);
@@ -63,6 +70,7 @@ describe("createExercise", () => {
     ["per_side without a bar", { ...perSide, barWeight: undefined }],
     ["per_side with a bar of 0", { ...perSide, barWeight: { value: 0, unit: "kg" } }],
     ["total with a bar", { ...total, barWeight: { value: 20, unit: "kg" } }],
+    ["bodyweight with a bar", { ...bodyweight, barWeight: { value: 20, unit: "kg" } }],
     ["no loadMode", { ...total, loadMode: undefined }],
     ["unknown muscle group", { ...total, muscleGroup: "wings" }],
     ["unknown equipment", { ...total, equipment: "rope" }],

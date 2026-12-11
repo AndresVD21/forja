@@ -8,7 +8,8 @@ import { useId, useState } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
-import { SET_TYPES, type SetType, type Unit } from "@forja/core";
+import { SET_TYPES, type LoadMode, type SetType, type Unit } from "@forja/core";
+import { formatSetWeight } from "@/lib/set-weight";
 import { parseReps, previewConversion, type SetDraft, type UnitChangeMode } from "./draft";
 
 type Props = {
@@ -16,7 +17,7 @@ type Props = {
   number: number;
   /** The row's current draft values; the sheet always shows these, so it cannot go stale. */
   set: SetDraft;
-  perSide: boolean;
+  loadMode: LoadMode;
   /** True in the saved-workout editor: the footer note names "Save changes" instead of "Save workout". */
   editing: boolean;
   onSetTypeChange: (setType: SetType) => void;
@@ -35,7 +36,7 @@ export function SetDetailsSheet({
   exerciseName,
   number,
   set,
-  perSide,
+  loadMode,
   editing,
   onSetTypeChange,
   onApplyUnit,
@@ -52,13 +53,15 @@ export function SetDetailsSheet({
   const [pendingUnit, setPendingUnit] = useState<Unit | null>(null);
   const [mode, setMode] = useState<UnitChangeMode>("keep");
 
+  const bodyweight = loadMode === "bodyweight";
   const hasWeight = set.weight.trim() !== "";
-  // Weights are shown "20 kg/side" or "20 kg"; the number is passed as text so typed input is never reformatted.
-  const show = (value: string, unit: Unit) => t(perSide ? "weightPerSide" : "weightTotal", { value, unit });
+  // Weights are shown "20 kg/side", "20 kg" or "+20 kg" / "Body weight"; the number is passed as text so typed
+  // input is never reformatted (the one formatting decision lives in formatSetWeight).
+  const show = (value: string, unit: Unit) => formatSetWeight(t, loadMode, value, unit);
 
   const repsNumber = parseReps(set.reps);
   const repsText = set.reps.trim() === "" ? t("sheet.noReps") : repsNumber === null ? t("sheet.repsText", { reps: set.reps.trim() }) : t("sheet.reps", { count: repsNumber });
-  const summary = `${hasWeight ? show(set.weight.trim(), set.unit) : t("sheet.noWeight")} · ${repsText}`;
+  const summary = `${hasWeight || bodyweight ? show(set.weight.trim(), set.unit) : t("sheet.noWeight")} · ${repsText}`;
 
   function chooseUnit(unit: Unit) {
     if (unit === set.unit) {
@@ -153,7 +156,7 @@ export function SetDetailsSheet({
               { value: "lb", text: "lb", label: t("unitLb") },
             ]}
           />
-          {!pendingUnit && <p className="text-meta text-muted">{hasWeight ? t("sheet.unitHintFilled") : t("sheet.unitHintBlank")}</p>}
+          {!pendingUnit && <p className="text-meta text-muted">{hasWeight ? t("sheet.unitHintFilled") : t(bodyweight ? "sheet.unitHintBlankBodyweight" : "sheet.unitHintBlank")}</p>}
 
           {pendingUnit && (
             // Native radios: the browser already gives them arrow-key movement and the right roles.

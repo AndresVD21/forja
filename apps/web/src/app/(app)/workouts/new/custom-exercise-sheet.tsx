@@ -205,6 +205,13 @@ export function CustomExerciseSheet({ initialName, onCreated, onCancel, onCloseA
             title={n("perSide")}
             help={n("perSideHelp")}
           />
+          <ModeCard
+            name={loadGroupId}
+            checked={form.loadMode === "bodyweight"}
+            onSelect={() => setForm({ ...form, loadMode: "bodyweight" })}
+            title={n("bodyweight")}
+            help={n("bodyweightHelp")}
+          />
           {show("loadMode") && (
             <p role="alert" className="text-sm font-medium text-ink">
               {n("problemLoad")}

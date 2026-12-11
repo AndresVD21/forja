@@ -71,7 +71,7 @@ describe("loadEntryFormData", () => {
     expect(data.locations).toHaveLength((await t.repos.locations.list()).length);
     expect(data.trainingDays).toEqual([expect.objectContaining({ name: "Pecho", catalogKey: "chest" })]);
     expect(data.defaultLocationId).toBe(gymA);
-    expect(data.exercises).toHaveLength(30);
+    expect(data.exercises).toHaveLength(34);
     expect(data.exercises.every((e) => e.aliases.length > 0)).toBe(true);
     const bar = data.exercises.find((e) => e.id === t.barbell.id)!;
     expect(bar).toMatchObject({ loadMode: "per_side" });
@@ -81,7 +81,7 @@ describe("loadEntryFormData", () => {
   it("has no default gym before the first workout, and does not show another user's custom exercise", async () => {
     await t.repos.exercises.create(t.userB, { name: "B's secret lift", muscleGroup: "chest", equipment: "machine", defaultUnit: "kg", loadMode: "total" });
     const fresh = await loadEntryFormData(t.db, t.userB);
-    expect(fresh.exercises).toHaveLength(31);
+    expect(fresh.exercises).toHaveLength(35);
     const forA = await loadEntryFormData(t.db, t.userA);
     expect(forA.exercises.some((e) => e.nameEn.includes("secret"))).toBe(false);
     const noWorkouts = await t.repos.locations.lastUsed("00000000-0000-4000-8000-000000000000");

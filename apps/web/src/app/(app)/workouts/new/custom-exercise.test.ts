@@ -48,6 +48,11 @@ describe("toCreateExerciseInput", () => {
   it("returns null while something is missing", () => {
     expect(toCreateExerciseInput(complete)).toBeNull();
   });
+  it("body weight never sends barWeight, even after a per-side detour", () => {
+    const detour = { ...complete, loadMode: "per_side", barValue: "25" } as const;
+    const input = toCreateExerciseInput({ ...detour, loadMode: "bodyweight", equipment: "bodyweight" });
+    expect(input).toEqual({ name: "Neutral-grip press", muscleGroup: "chest", equipment: "bodyweight", defaultUnit: "kg", loadMode: "bodyweight" });
+  });
   it("total weight never sends barWeight, even after a per-side detour", () => {
     const detour = { ...complete, loadMode: "per_side", barValue: "25" } as const;
     const input = toCreateExerciseInput({ ...detour, loadMode: "total" });
@@ -109,6 +114,7 @@ describe("adoptCreatedExercise", () => {
     defaultUnit: "lb",
     weightStep: 5,
     barWeight: { value: 45, unit: "lb" },
+    own: false,
   };
 
   it("adds a new exercise to the list and selects it", () => {

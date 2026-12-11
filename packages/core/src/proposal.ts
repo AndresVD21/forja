@@ -32,7 +32,8 @@ export function bestFailureSet(sets: readonly SetLog[]): SetLog | undefined {
 
 /**
  * The set with the highest total load (the weight actually lifted), compared in kg so sets in
- * different units and per-side sets are comparable (CLAUDE.md rule 4). Ties go to more reps, then
+ * different units and per-side sets are comparable (CLAUDE.md rule 4). For bodyweight the entered
+ * number is the added load, so +10 kg beats 0 whatever the reps, and all-zero sets fall to reps. Ties go to more reps, then
  * to the earlier set. Returns the set as entered, not converted.
  */
 export function heaviestSet<T extends { reps: number; weight: Weight }>(
@@ -95,12 +96,18 @@ type Rounder = (value: number, step: number) => number;
  * The only place where per-side loads are converted (CLAUDE.md rule 4, ARCHITECTURE 2.9b).
  * `computeTotal` always sees total loads, so the formulas can never be applied to a
  * per-side number. Rounding happens last, on the number in the user's representation.
+ * It is also the only guard against bodyweight exercises: epleyProposal, percentageProposal and
+ * therefore proposeNextWeight all go through here.
  */
 function proposeOnTotalLoad(
   input: ProposalInput,
   computeTotal: (sets: readonly SetLog[], currentWeight: Weight) => Weight,
   round: Rounder,
 ): Weight {
+  // Epley or +5 % on the added load alone would ignore the body, which is most of the load.
+  if (input.loadMode === "bodyweight") {
+    throw new RangeError("bodyweight exercises have no weight proposal until M4 (decision 0015)");
+  }
   // One guard for both strategies: 0 would return the 1RM itself, negatives a nonsense weight.
   if (!Number.isInteger(input.nextTargetReps) || input.nextTargetReps < 1) {
     throw new RangeError(`nextTargetReps must be an integer >= 1, got ${input.nextTargetReps}`);

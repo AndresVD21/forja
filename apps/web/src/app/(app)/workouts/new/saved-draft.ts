@@ -1,7 +1,7 @@
 // The editor's pure logic (decision 0008): turn a saved workout into the form's draft, and tell whether the
 // draft still equals what was loaded. No React, so both are unit-tested (saved-draft.test.ts).
 import type { Unit } from "@forja/core";
-import type { WorkoutDetailView } from "@/server/queries";
+import type { EntryExercise, WorkoutDetailView } from "@/server/queries";
 import { formatDecimalInput, toSaveExercises, type ExerciseDraft } from "./draft";
 
 export type WorkoutDraft = {
@@ -29,7 +29,8 @@ export function savedWorkoutToDraft(workout: WorkoutDetailView, locale: string):
   const exercises = workout.exercises.map((saved, index): ExerciseDraft => {
     const sets = saved.sets.map((set, setIndex) => ({
       key: setIndex + 1,
-      weight: formatDecimalInput(set.weight.value, locale),
+      // A bodyweight set without added load goes back to a blank box, as it was typed.
+      weight: saved.loadMode === "bodyweight" && set.weight.value === 0 ? "" : formatDecimalInput(set.weight.value, locale),
       reps: String(set.reps),
       unit: set.weight.unit,
       setType: set.setType,
@@ -87,7 +88,11 @@ export function isDraftUnchanged(initial: WorkoutDraft, current: WorkoutDraft): 
  * The `updateWorkout` input for a draft that passed validation. The form has no field for the workout notes
  * yet, so the saved notes go back exactly as loaded (sending null here would erase them).
  */
-export function buildUpdateInput(saved: { id: string; version: number; initial: SavedWorkoutDraft }, draft: WorkoutDraft) {
+export function buildUpdateInput(
+  saved: { id: string; version: number; initial: SavedWorkoutDraft },
+  draft: WorkoutDraft,
+  exercises: EntryExercise[],
+) {
   return {
     id: saved.id,
     expectedVersion: saved.version,
@@ -95,7 +100,7 @@ export function buildUpdateInput(saved: { id: string; version: number; initial: 
     locationId: draft.locationId,
     trainingDayId: draft.trainingDayId || null,
     notes: saved.initial.notes,
-    exercises: toSaveExercises(draft.exercises),
+    exercises: toSaveExercises(draft.exercises, exercises),
   };
 }
 

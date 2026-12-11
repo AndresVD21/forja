@@ -19,7 +19,7 @@ export const exercises = pgTable(
     // Smallest weight increase, expressed in `default_unit` (e.g. 2.5 means 2.5 kg when default_unit is kg).
     weightStep: weightNumber("weight_step").notNull(),
     loadMode: loadModeEnum("load_mode").notNull(),
-    // Only meaningful for per_side exercises (the bar is not in the plates-per-side number); NULL for total.
+    // Only meaningful for per_side exercises (the bar is not in the plates-per-side number); NULL for the other modes.
     barWeight: weightNumber("bar_weight"),
     barWeightUnit: unitEnum("bar_weight_unit"),
     createdAt: createdAt(),
@@ -33,11 +33,13 @@ export const exercises = pgTable(
     uniqueIndex("exercises_user_slug_unique").on(t.userId, t.slug).where(sql`${t.userId} is not null`),
     check("exercises_weight_step_positive", sql`${t.weightStep} > 0`),
     check("exercises_bar_weight_nonnegative", sql`${t.barWeight} >= 0`),
-    // "a implies b" is written "not a or b". Per-side exercises need the bar; total ones must not carry it.
+    // "a implies b" is written "not a or b". Per-side exercises need the bar; every other mode (total, bodyweight)
+    // must not carry it. Written with <> instead of naming each mode on purpose: Postgres refuses to use an enum
+    // value in the same transaction that added it (migration 0006), and this way the check never names 'bodyweight'.
     check(
       "exercises_bar_weight_matches_load_mode",
       sql`(${t.loadMode} = 'per_side' and ${t.barWeight} is not null and ${t.barWeightUnit} is not null)
-        or (${t.loadMode} = 'total' and ${t.barWeight} is null and ${t.barWeightUnit} is null)`,
+        or (${t.loadMode} <> 'per_side' and ${t.barWeight} is null and ${t.barWeightUnit} is null)`,
     ),
   ],
 );

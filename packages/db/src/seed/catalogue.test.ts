@@ -26,15 +26,18 @@ describe("migrations and catalogue seed", () => {
     db = await createTestDb(); // applying the migrations is itself the first test
   });
 
-  it("seeds 30 exercises with aliases, per_side ones with a bar", async () => {
+  it("seeds 34 exercises with aliases, per_side ones with a bar", async () => {
     await seedCatalogue(db, catalogue);
     const result = await counts(db);
-    expect(result.exercises).toBe(30);
+    expect(result.exercises).toBe(34);
     expect(result.aliases).toBeGreaterThanOrEqual(30);
     const [barbell] = await db.select().from(exercises).where(eq(exercises.slug, "incline-barbell-press"));
     expect(barbell).toMatchObject({ loadMode: "per_side", barWeight: 20, barWeightUnit: "kg", weightStep: 1.25 });
     const [machine] = await db.select().from(exercises).where(eq(exercises.slug, "machine-chest-press"));
     expect(machine).toMatchObject({ loadMode: "total", barWeight: null, weightStep: 2.5 });
+    const rows = await db.select().from(exercises).where(eq(exercises.equipment, "bodyweight"));
+    expect(rows.map((r) => r.slug).sort()).toEqual(["chin-up", "dips", "pull-up", "push-up"]);
+    for (const row of rows) expect(row).toMatchObject({ loadMode: "bodyweight", barWeight: null, barWeightUnit: null, weightStep: 2.5 });
   });
 
   it("is idempotent: running it twice changes nothing", async () => {

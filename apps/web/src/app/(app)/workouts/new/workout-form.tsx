@@ -19,7 +19,7 @@ import type { EntryExercise, EntryFormData } from "@/server/queries";
 import type { ErrorCode, UpdateErrorCode } from "@/server/workout-actions";
 import { updateWorkout } from "../[id]/actions";
 import { saveWorkout } from "./actions";
-import { checkExercise, countProblems, hasProblems, newExercise, toSaveExercises, type ExerciseDraft } from "./draft";
+import { checkExercise, countProblems, hasProblems, isBodyweightDraft, newExercise, toSaveExercises, type ExerciseDraft } from "./draft";
 import { AddGymSheet } from "./add-gym-sheet";
 import { ExerciseCard } from "./exercise-card";
 import { mergeGyms, type Gym } from "./gym-list";
@@ -206,7 +206,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
   // A new user starts with no gym chosen; saying "Choose a gym." in red before they have even tried to save reads as
   // a mistake. The "no gyms yet" note is guidance, so it shows straight away.
   const showGymProblem = gymProblem && (attempted || gyms.length === 0);
-  const exerciseProblems = exercises.map(checkExercise);
+  const exerciseProblems = exercises.map((draft) => checkExercise(draft, isBodyweightDraft(draft, knownExercises)));
   const canSave = !dateProblem && !gymProblem && !exerciseProblems.some(hasProblems);
   const problemCount = countProblems({ dateProblem, gymProblem, exercises: exerciseProblems });
 
@@ -281,7 +281,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
   type SaveOutcome = { ok: true } | { ok: false; error: SaveErrorCode };
 
   async function saveEdit(saved: SavedMode): Promise<SaveOutcome> {
-    const result = await updateWorkout(buildUpdateInput(saved, { date, locationId, trainingDayId, exercises }));
+    const result = await updateWorkout(buildUpdateInput(saved, { date, locationId, trainingDayId, exercises }, knownExercises));
     if (!result.ok) return result;
     // `saving` stays true on purpose: the button stays off until the detail page replaces this one.
     announce(t("changesSaved"));
@@ -294,7 +294,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
       performedOn: date,
       locationId,
       trainingDayId: trainingDayId || null,
-      exercises: toSaveExercises(exercises),
+      exercises: toSaveExercises(exercises, knownExercises),
     });
     if (!result.ok) return result;
     // Saved for real: only now do we leave. The new workout is in that week's list.

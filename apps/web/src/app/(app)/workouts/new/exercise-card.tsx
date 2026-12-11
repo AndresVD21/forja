@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { representativeSet, type Unit } from "@forja/core";
+import { formatSetWeight } from "@/lib/set-weight";
 import type { EntryExercise } from "@/server/queries";
 import type { LastTime } from "@/server/workout-actions";
 import type { CreateExerciseResult } from "@/server/exercise-actions";
@@ -46,7 +47,9 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
   const locale = useLocale();
   const noteId = useId();
   const exercise = exercises.find((e) => e.id === draft.exerciseId);
-  const perSide = exercise?.loadMode === "per_side";
+  const loadMode = exercise?.loadMode ?? "total";
+  const perSide = loadMode === "per_side";
+  const weightLabel = perSide ? t("plateLabel") : loadMode === "bodyweight" ? t("addedLabel") : t("weightLabel");
 
   // The setup sheet: the name carried into it, or null when closed.
   const [setupName, setSetupName] = useState<string | null>(null);
@@ -120,9 +123,9 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="text-meta font-medium">{perSide ? t("plateLabel") : t("weightLabel")}</span>
+        <span className="text-meta font-medium">{weightLabel}</span>
         <SegmentedControl<Unit>
-          label={perSide ? t("plateLabel") : t("weightLabel")}
+          label={weightLabel}
           value={draft.unit}
           onValueChange={(unit) => onChange(changeUnit(draft, unit))}
           options={[
@@ -139,7 +142,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
       <SetsTable
         draft={draft}
         exerciseName={draft.text.trim() || t("unnamedExercise", { number })}
-        perSide={perSide}
+        loadMode={loadMode}
         editing={editing}
         disabled={disabled}
         problems={Object.fromEntries(
@@ -222,15 +225,11 @@ function useLastTime(exerciseId: string | null, locationId: string): { lastTime:
 }
 
 function LastTimeLine({ lastTime, exercise }: { lastTime: LastTime; exercise: EntryExercise }) {
-  const perSide = exercise.loadMode === "per_side";
   const t = useTranslations("Entry");
   const format = useFormatter();
 
   const describe = (weight: { value: number; unit: Unit }) =>
-    t(perSide ? "weightPerSide" : "weightTotal", {
-      value: format.number(weight.value, { maximumFractionDigits: 2 }),
-      unit: weight.unit,
-    });
+    formatSetWeight(t, exercise.loadMode, format.number(weight.value, { maximumFractionDigits: 2 }), weight.unit);
 
   let text: string;
   if (lastTime.source === "workout") {

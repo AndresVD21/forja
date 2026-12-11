@@ -182,13 +182,17 @@ export function parseReps(text: string): number | null {
 export type SetProblem = "incomplete" | "invalid";
 export type ParsedSet = { weight: { value: number; unit: Unit }; reps: number; setType: SetType };
 
-/** "empty" rows are skipped on save; anything else is either a usable set or a problem to show. */
-export function readSet(set: SetDraft): "empty" | SetProblem | ParsedSet {
+/**
+ * "empty" rows are skipped on save; anything else is either a usable set or a problem to show.
+ * `weightOptional` is true for bodyweight exercises (decision 0015): the weight box is the added load, so reps
+ * with a blank weight are a complete set of 0 in the row's unit. A weight without reps is still incomplete.
+ */
+export function readSet(set: SetDraft, weightOptional: boolean): "empty" | SetProblem | ParsedSet {
   const hasWeight = set.weight.trim() !== "";
   const hasReps = set.reps.trim() !== "";
   if (!hasWeight && !hasReps) return "empty";
-  if (!hasWeight || !hasReps) return "incomplete";
-  const value = parseDecimal(set.weight);
+  if (!hasReps || (!hasWeight && !weightOptional)) return "incomplete";
+  const value = hasWeight ? parseDecimal(set.weight) : 0;
   const reps = parseReps(set.reps);
   if (value === null || reps === null || reps > 1000) return "invalid";
   // Core's schema owns the limits (0..9999.99, two decimals).
@@ -241,12 +245,17 @@ export type ExerciseProblems = {
   sets: Record<number, SetProblem>;
 };
 
-export function checkExercise(draft: ExerciseDraft): ExerciseProblems {
+/** True when the draft's chosen exercise is a bodyweight one, so its weight box may stay blank. */
+export function isBodyweightDraft(draft: ExerciseDraft, exercises: EntryExercise[]): boolean {
+  return exercises.find((e) => e.id === draft.exerciseId)?.loadMode === "bodyweight";
+}
+
+export function checkExercise(draft: ExerciseDraft, weightOptional: boolean): ExerciseProblems {
   const problems: ExerciseProblems = { sets: {} };
   if (draft.exerciseId === null) problems.name = draft.text.trim() === "" ? "nameEmpty" : "nameUnmatched";
   let usable = 0;
   draft.sets.forEach((set, index) => {
-    const read = readSet(set);
+    const read = readSet(set, weightOptional);
     if (read === "incomplete" || read === "invalid") problems.sets[index] = read;
     else if (read !== "empty") usable += 1;
   });
@@ -271,12 +280,12 @@ export function countProblems(form: { dateProblem: boolean; gymProblem: boolean;
 }
 
 /** The exercises as the server action wants them. Only call when no exercise has problems. */
-export function toSaveExercises(drafts: ExerciseDraft[]) {
+export function toSaveExercises(drafts: ExerciseDraft[], exercises: EntryExercise[]) {
   return drafts.map((draft) => ({
     exerciseId: draft.exerciseId as string,
     note: draft.note?.trim() || null,
     sets: draft.sets
-      .map(readSet)
+      .map((set) => readSet(set, isBodyweightDraft(draft, exercises)))
       .filter((set): set is ParsedSet => typeof set === "object")
       // Weights are sent exactly as entered (value + unit); per side stays per side. The row key is not sent.
       .map((set) => ({ weight: set.weight, reps: set.reps, setType: set.setType })),

@@ -93,7 +93,7 @@ describe("isDraftUnchanged", () => {
 describe("buildUpdateInput", () => {
   it("round-trips a loaded workout: notes, ids, each row's unit and set type", () => {
     const saved = savedWorkoutToDraft(workout, "en");
-    const input = buildUpdateInput({ id: "w1", version: 3, initial: saved }, saved.draft);
+    const input = buildUpdateInput({ id: "w1", version: 3, initial: saved }, saved.draft, []);
     expect(input).toMatchObject({
       id: "w1",
       expectedVersion: 3,
@@ -116,7 +116,7 @@ describe("buildUpdateInput", () => {
   });
   it("sends no training day as null and keeps null notes null", () => {
     const saved = savedWorkoutToDraft({ ...workout, trainingDay: null, notes: null }, "en");
-    const input = buildUpdateInput({ id: "w1", version: 3, initial: saved }, saved.draft);
+    const input = buildUpdateInput({ id: "w1", version: 3, initial: saved }, saved.draft, []);
     expect(input.trainingDayId).toBeNull();
     expect(input.notes).toBeNull();
   });

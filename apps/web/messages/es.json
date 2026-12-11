@@ -202,6 +202,7 @@
       "nameUnmatched": "Elige una sugerencia o guarda este nombre como ejercicio nuevo.",
       "noSets": "Escribe el peso y las repeticiones de al menos una serie.",
       "setIncomplete": "Serie {number}: escribe peso y repeticiones, o deja ambos vacíos.",
+      "setIncompleteBodyweight": "Serie {number}: escribe las repeticiones (deja el peso vacío para solo el peso corporal).",
       "setInvalid": "Serie {number}: el peso y las repeticiones deben ser números (el peso, hasta dos decimales).",
       "problemsToFix": "{count, plural, one {# problema por corregir antes de guardar.} other {# problemas por corregir antes de guardar.}}"
     },

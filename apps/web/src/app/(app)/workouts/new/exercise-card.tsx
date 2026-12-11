@@ -148,7 +148,10 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
         problems={Object.fromEntries(
           Object.entries(problems?.sets ?? {}).map(([index, problem]) => [
             index,
-            t(problem === "incomplete" ? "problems.setIncomplete" : "problems.setInvalid", { number: Number(index) + 1 }),
+            t(
+              problem === "invalid" ? "problems.setInvalid" : loadMode === "bodyweight" ? "problems.setIncompleteBodyweight" : "problems.setIncomplete",
+              { number: Number(index) + 1 },
+            ),
           ]),
         )}
         onChange={onChange}

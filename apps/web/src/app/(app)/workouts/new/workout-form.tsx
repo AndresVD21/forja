@@ -19,7 +19,7 @@ import type { EntryExercise, EntryFormData } from "@/server/queries";
 import type { ErrorCode, UpdateErrorCode } from "@/server/workout-actions";
 import { updateWorkout } from "../[id]/actions";
 import { saveWorkout } from "./actions";
-import { checkExercise, countProblems, hasProblems, isBodyweightDraft, newExercise, toSaveExercises, type ExerciseDraft } from "./draft";
+import { checkExercise, countProblems, hasProblems, loadModeOf, newExercise, toSaveExercises, type ExerciseDraft } from "./draft";
 import { AddGymSheet } from "./add-gym-sheet";
 import { ExerciseCard } from "./exercise-card";
 import { mergeGyms, type Gym } from "./gym-list";
@@ -206,7 +206,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
   // A new user starts with no gym chosen; saying "Choose a gym." in red before they have even tried to save reads as
   // a mistake. The "no gyms yet" note is guidance, so it shows straight away.
   const showGymProblem = gymProblem && (attempted || gyms.length === 0);
-  const exerciseProblems = exercises.map((draft) => checkExercise(draft, isBodyweightDraft(draft, knownExercises)));
+  const exerciseProblems = exercises.map((draft) => checkExercise(draft, loadModeOf(draft, knownExercises)));
   const canSave = !dateProblem && !gymProblem && !exerciseProblems.some(hasProblems);
   const problemCount = countProblems({ dateProblem, gymProblem, exercises: exerciseProblems });
 

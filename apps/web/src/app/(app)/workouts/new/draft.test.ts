@@ -17,7 +17,7 @@ import {
   markWorkingSetsToFailure,
   clearFailureMarks,
   toSaveExercises,
-  isBodyweightDraft,
+  loadModeOf,
   undoDelete,
   updateSet,
   type ExerciseDraft,
@@ -45,6 +45,7 @@ const bench: EntryExercise = {
   defaultUnit: "kg",
   weightStep: 2.5,
   barWeight: { value: 20, unit: "kg" },
+  own: false,
 };
 
 describe("parseDecimal", () => {
@@ -58,23 +59,23 @@ describe("parseDecimal", () => {
 
 describe("readSet for bodyweight exercises", () => {
   it("treats reps with a blank weight as a set of 0 in the row's unit", () => {
-    expect(readSet(row({ reps: "12", unit: "lb" }), true)).toEqual({ weight: { value: 0, unit: "lb" }, reps: 12, setType: "normal" });
+    expect(readSet(row({ reps: "12", unit: "lb" }), "bodyweight")).toEqual({ weight: { value: 0, unit: "lb" }, reps: 12, setType: "normal" });
   });
   it("still reads an added load, and still needs reps for it", () => {
-    expect(readSet(row({ weight: "10", reps: "8" }), true)).toMatchObject({ weight: { value: 10, unit: "kg" }, reps: 8 });
-    expect(readSet(row({ weight: "10" }), true)).toBe("incomplete");
-    expect(readSet(row({}), true)).toBe("empty");
+    expect(readSet(row({ weight: "10", reps: "8" }), "bodyweight")).toMatchObject({ weight: { value: 10, unit: "kg" }, reps: 8 });
+    expect(readSet(row({ weight: "10" }), "bodyweight")).toBe("incomplete");
+    expect(readSet(row({}), "bodyweight")).toBe("empty");
   });
   it("keeps blank weight an error for other exercises", () => {
-    expect(readSet(row({ reps: "12" }), false)).toBe("incomplete");
+    expect(readSet(row({ reps: "12" }), "total")).toBe("incomplete");
   });
   it("is chosen per exercise when saving", () => {
     const dips: EntryExercise = { ...bench, id: "22222222-2222-4222-8222-222222222222", loadMode: "bodyweight", barWeight: null };
     const draft = { ...newExercise(1), exerciseId: dips.id, text: "Dips" };
     draft.sets[0] = { ...draft.sets[0], reps: "10" };
-    expect(isBodyweightDraft(draft, [bench, dips])).toBe(true);
-    expect(isBodyweightDraft(draft, [bench])).toBe(false);
-    expect(checkExercise(draft, true)).toEqual({ sets: {} });
+    expect(loadModeOf(draft, [bench, dips])).toBe("bodyweight");
+    expect(loadModeOf(draft, [bench])).toBe("total");
+    expect(checkExercise(draft, "bodyweight")).toEqual({ sets: {} });
     expect(toSaveExercises([draft], [dips])).toEqual([
       { exerciseId: dips.id, note: null, sets: [{ weight: { value: 0, unit: "kg" }, reps: 10, setType: "normal" }] },
     ]);
@@ -83,10 +84,10 @@ describe("readSet for bodyweight exercises", () => {
 
 describe("readSet", () => {
   it("skips empty rows and flags half-filled ones", () => {
-    expect(readSet(row({}), false)).toBe("empty");
-    expect(readSet(row({ weight: "20" }), false)).toBe("incomplete");
-    expect(readSet(row({ weight: "20,555", reps: "10" }), false)).toBe("invalid");
-    expect(readSet(row({ weight: "22,5", reps: "10", unit: "lb" }), false)).toEqual({
+    expect(readSet(row({}), "total")).toBe("empty");
+    expect(readSet(row({ weight: "20" }), "total")).toBe("incomplete");
+    expect(readSet(row({ weight: "20,555", reps: "10" }), "total")).toBe("invalid");
+    expect(readSet(row({ weight: "22,5", reps: "10", unit: "lb" }), "total")).toEqual({
       weight: { value: 22.5, unit: "lb" },
       reps: 10,
       setType: "normal",
@@ -94,8 +95,8 @@ describe("readSet", () => {
   });
   it("keeps the set type, but a type alone does not make a row saveable", () => {
     for (const setType of ["warm_up", "failure"] as const) {
-      expect(readSet(row({ setType }), false)).toBe("empty");
-      expect(readSet(row({ weight: "20", reps: "5", setType }), false)).toMatchObject({ setType });
+      expect(readSet(row({ setType }), "total")).toBe("empty");
+      expect(readSet(row({ weight: "20", reps: "5", setType }), "total")).toMatchObject({ setType });
     }
   });
 });
@@ -138,11 +139,11 @@ describe("matching", () => {
 describe("checkExercise and toSaveExercises", () => {
   it("needs an exercise and at least one set, skips empty rows and sends each row's set type", () => {
     const draft = newExercise(1);
-    expect(checkExercise(draft, false)).toMatchObject({ name: "nameEmpty", noSets: true });
+    expect(checkExercise(draft, "total")).toMatchObject({ name: "nameEmpty", noSets: true });
     draft.exerciseId = bench.id;
     draft.text = "Bench Press";
     draft.sets[1] = { ...draft.sets[1], weight: "20", reps: "10", setType: "failure" };
-    expect(checkExercise(draft, false)).toEqual({ sets: {} });
+    expect(checkExercise(draft, "total")).toEqual({ sets: {} });
     expect(toSaveExercises([draft], [bench])).toEqual([
       { exerciseId: bench.id, note: null, sets: [{ weight: { value: 20, unit: "kg" }, reps: 10, setType: "failure" }] },
     ]);
@@ -156,7 +157,7 @@ describe("checkExercise and toSaveExercises", () => {
 
 describe("countProblems", () => {
   it("counts one per message: an empty workout has a name and a no-sets problem", () => {
-    const empty = checkExercise(newExercise(1), false);
+    const empty = checkExercise(newExercise(1), "total");
     expect(countProblems({ dateProblem: false, gymProblem: false, exercises: [empty] })).toBe(2);
   });
   it("adds the date, the gym, every bad set row and every exercise", () => {
@@ -164,12 +165,12 @@ describe("countProblems", () => {
     bad.sets[0] = { ...bad.sets[0], weight: "20" }; // incomplete
     bad.sets[2] = { ...bad.sets[2], weight: "x", reps: "5" }; // invalid
     // name (1) + two set rows (2); noSets is not raised when a row is wrong
-    expect(countProblems({ dateProblem: true, gymProblem: true, exercises: [checkExercise(bad, false), checkExercise(newExercise(2), false)] })).toBe(2 + 3 + 2);
+    expect(countProblems({ dateProblem: true, gymProblem: true, exercises: [checkExercise(bad, "total"), checkExercise(newExercise(2), "total")] })).toBe(2 + 3 + 2);
   });
   it("is zero for a form that can be saved", () => {
     const ok = { ...newExercise(1), exerciseId: bench.id };
     ok.sets[0] = { ...ok.sets[0], weight: "20", reps: "10" };
-    expect(countProblems({ dateProblem: false, gymProblem: false, exercises: [checkExercise(ok, false)] })).toBe(0);
+    expect(countProblems({ dateProblem: false, gymProblem: false, exercises: [checkExercise(ok, "total")] })).toBe(0);
   });
 });
 
@@ -292,5 +293,23 @@ describe("applySetUnit", () => {
     const draft = exerciseWith({ weight: "20" });
     expect(applySetUnit(draft, 1, "kg", "convert", "en")).toBe(draft);
     expect(previewConversion(draft.sets[0], "kg")).toEqual({ ok: false, reason: "same_unit" });
+  });
+});
+
+describe("exact match prefers the user's own exercise", () => {
+  const catalogueDips: EntryExercise = { ...bench, id: "c", nameEn: "Dips", nameEs: "Fondos", aliases: [], loadMode: "bodyweight", barWeight: null, own: false };
+  const ownFondos: EntryExercise = { ...catalogueDips, id: "o", nameEn: "Fondos machine", nameEs: "Fondos", loadMode: "total", own: true };
+  const ownDips: EntryExercise = { ...catalogueDips, id: "o2", own: true };
+
+  it("picks a private Fondos over the catalogue Dips (es name), whatever the list order", () => {
+    expect(findExactMatch("Fondos", [catalogueDips, ownFondos])?.id).toBe("o");
+    expect(findExactMatch("Fondos", [ownFondos, catalogueDips])?.id).toBe("o");
+  });
+  it("picks a private Dips over the catalogue Dips, whatever the list order", () => {
+    expect(findExactMatch("Dips", [catalogueDips, ownDips])?.id).toBe("o2");
+    expect(findExactMatch("Dips", [ownDips, catalogueDips])?.id).toBe("o2");
+  });
+  it("ranks an own exercise first on a tie in suggestions", () => {
+    expect(filterExercises("Dips", [catalogueDips, ownDips]).map((e) => e.id)).toEqual(["o2", "c"]);
   });
 });

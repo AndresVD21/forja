@@ -202,6 +202,7 @@
       "nameUnmatched": "Choose a suggestion or save this name as a new exercise.",
       "noSets": "Enter the weight and reps of at least one set.",
       "setIncomplete": "Set {number}: enter both weight and reps, or leave both empty.",
+      "setIncompleteBodyweight": "Set {number}: enter the reps (leave weight blank for body weight only).",
       "setInvalid": "Set {number}: weight and reps must be numbers (weight up to two decimals).",
       "problemsToFix": "{count, plural, one {# problem to fix before saving.} other {# problems to fix before saving.}}"
     },

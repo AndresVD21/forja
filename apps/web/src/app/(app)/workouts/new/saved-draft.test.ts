@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { WorkoutDetailView } from "@/server/queries";
+import type { EntryExercise, WorkoutDetailView } from "@/server/queries";
 import { deleteSet, undoDelete, updateSet } from "./draft";
 import { buildUpdateInput, isDraftUnchanged, lastTimeExerciseId, savedWorkoutToDraft } from "./saved-draft";
 
@@ -87,6 +87,32 @@ describe("isDraftUnchanged", () => {
     const deleted = { ...draft, exercises: [deleteSet(draft.exercises[0], 1), draft.exercises[1]] };
     expect(isDraftUnchanged(draft, deleted)).toBe(false);
     expect(isDraftUnchanged(draft, { ...deleted, exercises: [undoDelete(deleted.exercises[0]), draft.exercises[1]] })).toBe(true);
+  });
+});
+
+describe("bodyweight sets", () => {
+  const dipsWorkout: WorkoutDetailView = {
+    ...workout,
+    exercises: [
+      {
+        exerciseId: "dips",
+        nameEn: "Dips",
+        nameEs: "Fondos",
+        loadMode: "bodyweight",
+        defaultUnit: "kg",
+        barWeight: null,
+        note: null,
+        sets: [{ setNumber: 1, reps: 12, weight: { value: 0, unit: "lb" }, setType: "normal" }],
+      },
+    ],
+  };
+  const dips: EntryExercise = { id: "dips", nameEn: "Dips", nameEs: "Fondos", aliases: [], loadMode: "bodyweight", defaultUnit: "kg", weightStep: 2.5, barWeight: null, own: false };
+
+  it("loads a zero added load as a blank box in the set's own unit, and saves it back as 0", () => {
+    const saved = savedWorkoutToDraft(dipsWorkout, "en");
+    expect(saved.draft.exercises[0].sets).toEqual([{ key: 1, weight: "", reps: "12", unit: "lb", setType: "normal" }]);
+    const input = buildUpdateInput({ id: "w1", version: 3, initial: saved }, saved.draft, [dips]);
+    expect(input.exercises[0].sets).toEqual([{ weight: { value: 0, unit: "lb" }, reps: 12, setType: "normal" }]);
   });
 });
 

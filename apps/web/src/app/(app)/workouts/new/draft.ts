@@ -1,6 +1,6 @@
 // The form's draft (what the user has typed so far) and the pure helpers that work on it. No React here, so
 // it is easy to read and to test. Weight rules (limits, decimals) come from @forja/core.
-import { WeightSchema, convertWeightExactly, normalizeName, type SetType, type Unit } from "@forja/core";
+import { WeightSchema, convertWeightExactly, normalizeName, type LoadMode, type SetType, type Unit } from "@forja/core";
 import type { EntryExercise } from "@/server/queries";
 
 export const DEFAULT_SET_COUNT = 4; // the owner always does 4
@@ -184,14 +184,14 @@ export type ParsedSet = { weight: { value: number; unit: Unit }; reps: number; s
 
 /**
  * "empty" rows are skipped on save; anything else is either a usable set or a problem to show.
- * `weightOptional` is true for bodyweight exercises (decision 0015): the weight box is the added load, so reps
- * with a blank weight are a complete set of 0 in the row's unit. A weight without reps is still incomplete.
+ * For `bodyweight` exercises (decision 0015) the weight box is the added load, so reps with a blank weight are
+ * a complete set of 0 in the row's unit. A weight without reps is still incomplete.
  */
-export function readSet(set: SetDraft, weightOptional: boolean): "empty" | SetProblem | ParsedSet {
+export function readSet(set: SetDraft, loadMode: LoadMode): "empty" | SetProblem | ParsedSet {
   const hasWeight = set.weight.trim() !== "";
   const hasReps = set.reps.trim() !== "";
   if (!hasWeight && !hasReps) return "empty";
-  if (!hasReps || (!hasWeight && !weightOptional)) return "incomplete";
+  if (!hasReps || (!hasWeight && loadMode !== "bodyweight")) return "incomplete";
   const value = hasWeight ? parseDecimal(set.weight) : 0;
   const reps = parseReps(set.reps);
   if (value === null || reps === null || reps > 1000) return "invalid";
@@ -204,7 +204,8 @@ export function readSet(set: SetDraft, weightOptional: boolean): "empty" | SetPr
 export function findExactMatch(text: string, exercises: EntryExercise[]): EntryExercise | undefined {
   const wanted = normalizeName(text);
   if (wanted === "") return undefined;
-  return exercises.find((e) => searchTerms(e).some((term) => term === wanted));
+  // Own before catalogue, like the server's findByName, so the browser and the server pick the same exercise.
+  return exercises.filter((e) => searchTerms(e).some((term) => term === wanted)).sort(ownFirst)[0];
 }
 
 /**
@@ -227,9 +228,14 @@ export function filterExercises(text: string, exercises: EntryExercise[], locale
     if (best !== Infinity) ranked.push({ exercise, best });
   }
   return ranked
-    .sort((a, b) => a.best - b.best || name(a.exercise).localeCompare(name(b.exercise), locale))
+    .sort((a, b) => a.best - b.best || ownFirst(a.exercise, b.exercise) || name(a.exercise).localeCompare(name(b.exercise), locale))
     .slice(0, limit)
     .map((entry) => entry.exercise);
+}
+
+/** Sort order: the user's own exercises before catalogue ones. */
+function ownFirst(a: EntryExercise, b: EntryExercise): number {
+  return Number(b.own) - Number(a.own);
 }
 
 function searchTerms(exercise: EntryExercise): string[] {
@@ -245,17 +251,17 @@ export type ExerciseProblems = {
   sets: Record<number, SetProblem>;
 };
 
-/** True when the draft's chosen exercise is a bodyweight one, so its weight box may stay blank. */
-export function isBodyweightDraft(draft: ExerciseDraft, exercises: EntryExercise[]): boolean {
-  return exercises.find((e) => e.id === draft.exerciseId)?.loadMode === "bodyweight";
+/** The chosen exercise's load mode; "total" until one is chosen (nothing is optional then). */
+export function loadModeOf(draft: ExerciseDraft, exercises: EntryExercise[]): LoadMode {
+  return exercises.find((e) => e.id === draft.exerciseId)?.loadMode ?? "total";
 }
 
-export function checkExercise(draft: ExerciseDraft, weightOptional: boolean): ExerciseProblems {
+export function checkExercise(draft: ExerciseDraft, loadMode: LoadMode): ExerciseProblems {
   const problems: ExerciseProblems = { sets: {} };
   if (draft.exerciseId === null) problems.name = draft.text.trim() === "" ? "nameEmpty" : "nameUnmatched";
   let usable = 0;
   draft.sets.forEach((set, index) => {
-    const read = readSet(set, weightOptional);
+    const read = readSet(set, loadMode);
     if (read === "incomplete" || read === "invalid") problems.sets[index] = read;
     else if (read !== "empty") usable += 1;
   });
@@ -285,7 +291,7 @@ export function toSaveExercises(drafts: ExerciseDraft[], exercises: EntryExercis
     exerciseId: draft.exerciseId as string,
     note: draft.note?.trim() || null,
     sets: draft.sets
-      .map((set) => readSet(set, isBodyweightDraft(draft, exercises)))
+      .map((set) => readSet(set, loadModeOf(draft, exercises)))
       .filter((set): set is ParsedSet => typeof set === "object")
       // Weights are sent exactly as entered (value + unit); per side stays per side. The row key is not sent.
       .map((set) => ({ weight: set.weight, reps: set.reps, setType: set.setType })),

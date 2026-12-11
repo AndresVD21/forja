@@ -114,6 +114,7 @@ describe("adoptCreatedExercise", () => {
     defaultUnit: "lb",
     weightStep: 5,
     barWeight: { value: 45, unit: "lb" },
+    own: false,
   };
 
   it("adds a new exercise to the list and selects it", () => {

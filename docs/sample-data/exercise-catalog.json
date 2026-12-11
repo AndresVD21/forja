@@ -377,7 +377,9 @@
         "Flexiones",
         "Lagartijas",
         "Push up",
-        "Pushups"
+        "Pushups",
+        "Push-ups",
+        "Pushup"
       ],
       "load_mode": "bodyweight"
     },
@@ -390,7 +392,9 @@
       "aliases": [
         "Pull up",
         "Pullups",
-        "Dominadas pronas"
+        "Dominadas pronas",
+        "Pull-ups",
+        "Pullup"
       ],
       "load_mode": "bodyweight"
     },
@@ -402,7 +406,9 @@
       "equipment": "bodyweight",
       "aliases": [
         "Chin up",
-        "Chinups"
+        "Chinups",
+        "Chin-ups",
+        "Chinup"
       ],
       "load_mode": "bodyweight"
     }

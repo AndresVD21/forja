@@ -297,7 +297,7 @@ Existing private exercise references retain their scope
 - **Why**: preserves quick entry and personal naming without abandoning the shared catalogue. Charcoal
   replaces the earlier navy dark proposal; a fixed picker was rejected because typing must stay possible.
 - **Custom setup (2026-11-21)**: an unmatched name opens a tall bottom sheet collecting name, muscle
-  group, equipment, default unit, explicit total/per-side mode and conditional bar weight/unit. No mode
+  group, equipment, default unit, explicit total/per-side/body-weight mode ([0015](decisions/0015-bodyweight-exercises.md)) and conditional bar weight/unit. No mode
   is inferred or initially selected. **Save exercise and use** commits a private reusable exercise before
   workout saving; cancellation creates nothing. The saved exercise intentionally survives discarded
   workouts. Existing name/alias matches reuse their returned identity/metadata, never overwrite it.

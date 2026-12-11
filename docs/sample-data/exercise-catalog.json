@@ -353,6 +353,58 @@
         "Back extension (máquina)"
       ],
       "load_mode": "total"
+    },
+    {
+      "id": "dips",
+      "en": "Dips",
+      "es": "Fondos",
+      "group": "triceps",
+      "equipment": "bodyweight",
+      "aliases": [
+        "Fondos en paralelas",
+        "Dip",
+        "Fondos en barras"
+      ],
+      "load_mode": "bodyweight"
+    },
+    {
+      "id": "push-up",
+      "en": "Push-up",
+      "es": "Flexiones de pecho",
+      "group": "chest",
+      "equipment": "bodyweight",
+      "aliases": [
+        "Flexiones",
+        "Lagartijas",
+        "Push up",
+        "Pushups"
+      ],
+      "load_mode": "bodyweight"
+    },
+    {
+      "id": "pull-up",
+      "en": "Pull-up",
+      "es": "Dominadas",
+      "group": "back",
+      "equipment": "bodyweight",
+      "aliases": [
+        "Pull up",
+        "Pullups",
+        "Dominadas pronas"
+      ],
+      "load_mode": "bodyweight"
+    },
+    {
+      "id": "chin-up",
+      "en": "Chin-up",
+      "es": "Dominadas supinas",
+      "group": "back",
+      "equipment": "bodyweight",
+      "aliases": [
+        "Chin up",
+        "Chinups"
+      ],
+      "load_mode": "bodyweight"
     }
   ],
   "training_days": [

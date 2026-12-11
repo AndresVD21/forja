@@ -38,10 +38,10 @@ describe("exercises: scoping", () => {
   it("list never includes A's custom exercise for B, and includes the shared catalogue for both", async () => {
     const forB = await t.repos.exercises.list(t.userB);
     expect(forB.map((e) => e.id)).not.toContain(a.exercise.id);
-    expect(forB.filter((e) => e.userId === null)).toHaveLength(30);
+    expect(forB.filter((e) => e.userId === null)).toHaveLength(34);
     expect(forB.every((e) => e.userId === null || e.userId === t.userB)).toBe(true);
     const forA = await t.repos.exercises.list(t.userA);
-    expect(forA.filter((e) => e.userId === null)).toHaveLength(30);
+    expect(forA.filter((e) => e.userId === null)).toHaveLength(34);
     expect(forA.map((e) => e.id)).not.toContain(b.exercise.id);
   });
   it("findByName does not find A's custom exercise for B, by name or by alias", async () => {

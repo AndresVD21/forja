@@ -190,7 +190,7 @@ Scope and page designs: [decision 0004](decisions/0004-m3-page-designs.md) (desi
 - [x] Compact workout layout ([decision 0012](decisions/0012-compact-workout-layout.md))
 - [x] Workout set types, expand release: warm-up / normal / to failure on each set, migration 0005 with a sync trigger ([decision 0013](decisions/0013-workout-set-types.md))
 - [ ] Workout set types, contract release: a hand-written migration drops the `workout_sets_sync_set_type` trigger, its function, then `workout_sets.to_failure`, in that order. Ship it only after the expand release has been live long enough that no one needs to roll back past it (*backend-dev*)
-- [ ] Bodyweight exercises: a third load mode where the weight is optional added load, plus dips, push-ups, pull-ups and chin-ups in the catalogue ([decision 0015](decisions/0015-bodyweight-exercises.md))
+- [x] Bodyweight exercises: a third load mode where the weight is optional added load, plus dips, push-ups, pull-ups and chin-ups in the catalogue ([decision 0015](decisions/0015-bodyweight-exercises.md))
 - [ ] Routines and opt-in catalogue sharing ([decision 0014](decisions/0014-routines-and-catalogue-suggestions.md))
 
 Compact layout (0012) and set types (0013) ship before M4. Routines, catalogue sharing and initial technique guidance (0014) ship after M4.

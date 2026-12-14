@@ -315,3 +315,66 @@ describe("representativeSet", () => {
     expect(representativeSet([row(5, 100, "warm_up"), lbSide], "per_side", bar)).toBe(lbSide);
   });
 });
+
+describe("bodyweight exercises (decision 0015)", () => {
+  const bar = DEFAULT_BAR_WEIGHT;
+  const row = (reps: number, value: number, setType: SetType, unit: Unit = "kg") => ({
+    reps,
+    weight: { value, unit },
+    setType,
+  });
+
+  it("all-zero sets: the one with the most reps wins", () => {
+    const a = row(8, 0, "normal");
+    const b = row(12, 0, "normal");
+    const c = row(10, 0, "normal");
+    expect(heaviestSet([a, b, c], "bodyweight", bar)).toBe(b);
+    expect(representativeSet([a, b, c], "bodyweight", bar)).toBe(b);
+  });
+  it("equal reps and zero load keep the earlier set", () => {
+    const a = row(10, 0, "normal");
+    const b = row(10, 0, "normal");
+    expect(heaviestSet([a, b], "bodyweight", bar)).toBe(a);
+  });
+  it("added load beats none regardless of reps", () => {
+    const plain = row(20, 0, "normal");
+    const weighted = row(3, 10, "normal");
+    expect(heaviestSet([plain, weighted], "bodyweight", bar)).toBe(weighted);
+    expect(heaviestSet([weighted, plain], "bodyweight", bar)).toBe(weighted);
+  });
+  it("compares added load across units without adding a bar", () => {
+    // 25 lb is about 11.3 kg, more than 10 kg. The bar weight is ignored for bodyweight.
+    const kgSet = row(5, 10, "normal", "kg");
+    const lbSet = row(5, 25, "normal", "lb");
+    expect(heaviestSet([kgSet, lbSet], "bodyweight", bar)).toBe(lbSet);
+  });
+  it("excludes warm-ups from the representative set", () => {
+    const warmUp = row(15, 20, "warm_up");
+    const working = row(6, 0, "normal");
+    expect(representativeSet([warmUp, working], "bodyweight", bar)).toBe(working);
+    expect(representativeSet([warmUp], "bodyweight", bar)).toBeUndefined();
+  });
+
+  describe("proposals are refused", () => {
+    const input: ProposalInput = {
+      sets: [set(8, 10, "failure")],
+      currentWeight: { value: 10, unit: "kg" },
+      nextTargetReps: 6,
+      weightStep: 2.5,
+      loadMode: "bodyweight",
+      barWeight: DEFAULT_BAR_WEIGHT,
+    };
+    it("epleyProposal throws RangeError", () => {
+      expect(() => epleyProposal(input)).toThrow(RangeError);
+      expect(() => epleyProposal(input)).toThrow(/decision 0015/);
+    });
+    it("percentageProposal throws RangeError", () => {
+      expect(() => percentageProposal(input)).toThrow(RangeError);
+    });
+    it("proposeNextWeight throws RangeError with and without a failure set", () => {
+      expect(() => proposeNextWeight(input)).toThrow(RangeError);
+      expect(() => proposeNextWeight({ ...input, sets: [set(8, 0, "normal")] })).toThrow(RangeError);
+      expect(() => proposeNextWeight({ ...input, sets: [] })).toThrow(RangeError);
+    });
+  });
+});

@@ -9,6 +9,7 @@ import { FieldError, invalidFieldClasses } from "@/components/field-error";
 import { SetNumberMark } from "@/components/set-number-mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import type { LoadMode } from "@forja/core";
 import {
   addSet,
   applySetUnit,
@@ -26,7 +27,7 @@ type Props = {
   draft: ExerciseDraft;
   /** Typed name, or a numbered fallback; used in accessible names so rows of different exercises differ. */
   exerciseName: string;
-  perSide: boolean;
+  loadMode: LoadMode;
   /** True in the saved-workout editor (changes the wording of the sheet's draft note). */
   editing: boolean;
   /** Set index -> already-translated message, shown under that row. */
@@ -55,7 +56,7 @@ const stackedColumns = "@max-[16rem]:grid-cols-[auto_minmax(0,1fr)]";
 // (a duplicate would also be read twice by tools that search the page text; screen readers use the input's own name).
 const stackedLabel = "mb-0.5 hidden text-meta font-semibold uppercase text-muted before:content-[attr(data-label)] @max-[16rem]:block";
 
-export function SetsTable({ draft, exerciseName, perSide, editing, problems, disabled, onChange }: Props) {
+export function SetsTable({ draft, exerciseName, loadMode, editing, problems, disabled, onChange }: Props) {
   const t = useTranslations("Entry");
   const locale = useLocale();
   const sets = draft.sets;
@@ -123,13 +124,18 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
   // The header may only name a unit when every row uses it; with mixed rows each value shows its own unit.
   const units = new Set(sets.map((set) => set.unit));
   const sharedUnit = units.size === 1 ? [...units][0] : null;
-  const weightHeader = perSide
-    ? sharedUnit
-      ? t("colSideUnit", { unit: sharedUnit })
-      : t("colSideMixed")
-    : sharedUnit
-      ? t("colTotalUnit", { unit: sharedUnit })
-      : t("colTotalMixed");
+  const weightHeader =
+    loadMode === "per_side"
+      ? sharedUnit
+        ? t("colSideUnit", { unit: sharedUnit })
+        : t("colSideMixed")
+      : loadMode === "bodyweight"
+        ? sharedUnit
+          ? t("colAddedUnit", { unit: sharedUnit })
+          : t("colAddedMixed")
+        : sharedUnit
+          ? t("colTotalUnit", { unit: sharedUnit })
+          : t("colTotalMixed");
 
   const openSet = sets.find((set) => set.key === openKey);
 
@@ -200,7 +206,7 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
                   {set.unit}
                 </span>
                 <span id={unitDescriptionId} className="sr-only">
-                  {t(perSide ? "setUnitPerSide" : "setUnitTotal", { unit: set.unit })}
+                  {t(loadMode === "per_side" ? "setUnitPerSide" : loadMode === "bodyweight" ? "setUnitBodyweight" : "setUnitTotal", { unit: set.unit })}
                 </span>
                 </div>
               </div>
@@ -251,7 +257,7 @@ export function SetsTable({ draft, exerciseName, perSide, editing, problems, dis
           exerciseName={exerciseName}
           number={sets.indexOf(openSet) + 1}
           set={openSet}
-          perSide={perSide}
+          loadMode={loadMode}
           editing={editing}
           onSetTypeChange={(setType) => onChange(updateSet(draft, openSet.key, { setType }))}
           onApplyUnit={(unit, mode) => onChange(applySetUnit(draft, openSet.key, unit, mode, locale))}

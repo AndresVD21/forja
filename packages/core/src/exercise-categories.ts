@@ -19,6 +19,6 @@ export const MUSCLE_GROUPS = [
 export const MuscleGroupSchema = z.enum(MUSCLE_GROUPS);
 export type MuscleGroup = z.infer<typeof MuscleGroupSchema>;
 
-export const EQUIPMENT = ["barbell", "cable", "dumbbell", "machine", "sled", "other"] as const;
+export const EQUIPMENT = ["barbell", "cable", "dumbbell", "machine", "sled", "bodyweight", "other"] as const;
 export const EquipmentSchema = z.enum(EQUIPMENT);
 export type Equipment = z.infer<typeof EquipmentSchema>;

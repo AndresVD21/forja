@@ -12,6 +12,8 @@ export type EntryExercise = {
   weightStep: number;
   /** Only per-side exercises have one (the bar is not part of the per-side number, rule 4). */
   barWeight: Weight | null;
+  /** True for the user's own exercise, false for the catalogue. An exact name match prefers an own one (as the server does). */
+  own: boolean;
 };
 
 export type EntryFormData = {
@@ -35,6 +37,7 @@ export function toEntryExercise(e: ExerciseWithAliases): EntryExercise {
     defaultUnit: e.defaultUnit,
     weightStep: e.weightStep,
     barWeight: e.barWeight,
+    own: e.userId !== null,
   };
 }
 

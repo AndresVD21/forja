@@ -24,8 +24,10 @@ export const CreateExerciseInput = z
       ctx.addIssue({ code: "custom", path: ["barWeight"], message: "a per-side exercise needs a bar weight above 0" });
     }
     // Rejected, not ignored: a bar left over from an earlier choice in the sheet must not be stored.
-    if (input.loadMode === "total" && input.barWeight !== undefined) {
-      ctx.addIssue({ code: "custom", path: ["barWeight"], message: "a total-load exercise has no bar weight" });
+    // "Anything but per_side" rather than naming total and bodyweight: a future mode gets the safe default, and it
+    // mirrors the database check (exercises_bar_weight_matches_load_mode).
+    if (input.loadMode !== "per_side" && input.barWeight !== undefined) {
+      ctx.addIssue({ code: "custom", path: ["barWeight"], message: "only a per-side exercise has a bar weight" });
     }
   });
 export type CreateExerciseInput = z.input<typeof CreateExerciseInput>;

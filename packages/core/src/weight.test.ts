@@ -117,9 +117,12 @@ describe("defaultWeightStep", () => {
     expect(defaultWeightStep("lb", "total")).toBe(5);
     expect(defaultWeightStep("kg", "per_side")).toBe(1.25);
     expect(defaultWeightStep("lb", "per_side")).toBe(2.5);
+    expect(defaultWeightStep("kg", "bodyweight")).toBe(2.5);
+    expect(defaultWeightStep("lb", "bodyweight")).toBe(5);
   });
   it("LoadModeSchema rejects unknown modes", () => {
     expect(LoadModeSchema.safeParse("per_side").success).toBe(true);
+    expect(LoadModeSchema.safeParse("bodyweight").success).toBe(true);
     expect(LoadModeSchema.safeParse("both").success).toBe(false);
   });
 });

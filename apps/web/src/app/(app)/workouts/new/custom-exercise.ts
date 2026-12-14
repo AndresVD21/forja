@@ -89,7 +89,7 @@ export function checkNewExercise(form: NewExerciseForm): Partial<Record<NewExerc
   return problems;
 }
 
-/** The action's input, or null while a field has a problem. Total weight sends no barWeight key at all. */
+/** The action's input, or null while a field has a problem. Total weight and body weight send no barWeight key at all. */
 export function toCreateExerciseInput(form: NewExerciseForm): CreateExerciseInput | null {
   if (Object.keys(checkNewExercise(form)).length > 0) return null;
   const base = {
@@ -101,7 +101,8 @@ export function toCreateExerciseInput(form: NewExerciseForm): CreateExerciseInpu
   if (form.loadMode === "per_side") {
     return { ...base, loadMode: "per_side", barWeight: { value: parseDecimal(form.barValue) as number, unit: form.barUnit } };
   }
-  return { ...base, loadMode: "total" };
+  // Body weight has no bar either: the weight box on its sets is the added load (decision 0015).
+  return { ...base, loadMode: form.loadMode as "total" | "bodyweight" };
 }
 
 /**

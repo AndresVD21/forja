@@ -1,4 +1,4 @@
-// Seeds: catalogue (30 exercises + aliases) and per-user data (99 reference weights), idempotent, loud on bad data.
+// Seeds: catalogue (34 exercises + aliases) and per-user data (99 reference weights), idempotent, loud on bad data.
 import { normalizeName } from "@forja/core";
 import { count, eq, isNull } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -16,9 +16,9 @@ beforeAll(async () => {
 });
 
 describe("seedCatalogue", () => {
-  it("creates exactly the 30 catalogue exercises, all shared (user_id null)", async () => {
+  it("creates exactly the 34 catalogue exercises, all shared (user_id null)", async () => {
     const rows = await t.db.select().from(exercises);
-    expect(rows).toHaveLength(30);
+    expect(rows).toHaveLength(34);
     expect(rows.every((r) => r.userId === null)).toBe(true);
     expect(rows.map((r) => r.slug).sort()).toEqual(catalogue.exercises.map((e) => e.id).sort());
   });
@@ -69,7 +69,7 @@ describe("seedCatalogue", () => {
   it("works on a bare database too (no user required)", async () => {
     const db = await createTestDb();
     await seedCatalogue(db, catalogue);
-    expect((await db.select({ n: count() }).from(exercises).where(isNull(exercises.userId)))[0]!.n).toBe(30);
+    expect((await db.select({ n: count() }).from(exercises).where(isNull(exercises.userId)))[0]!.n).toBe(34);
   });
 });
 

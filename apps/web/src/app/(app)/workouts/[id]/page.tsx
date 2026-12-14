@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { SetNumberMark } from "@/components/set-number-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { translatedOrTyped } from "@/i18n/labels";
+import { formatSetWeight } from "@/lib/set-weight";
 import { getWorkoutDetail } from "@/server/queries";
 import { DeleteWorkout } from "./delete-workout";
 import { editHref, historyHref, readWeek } from "./links";
@@ -74,7 +75,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
       </Link>
 
       {workout.exercises.map((exercise, index) => {
-        const perSide = exercise.loadMode === "per_side";
+        const bodyweight = exercise.loadMode === "bodyweight";
         const name = locale === "es" ? exercise.nameEs : exercise.nameEn;
         return (
           <section key={index} aria-labelledby={`exercise-${index}`} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
@@ -86,7 +87,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
               <thead>
                 <tr className="text-meta font-semibold uppercase text-muted">
                   <th scope="col" className="w-16 border-b border-line pb-1 font-semibold">{t("colSet")}</th>
-                  <th scope="col" className="border-b border-line pb-1 font-semibold">{t("colWeight")}</th>
+                  <th scope="col" className="border-b border-line pb-1 font-semibold">{t(bodyweight ? "colAdded" : "colWeight")}</th>
                   <th scope="col" className="border-b border-line pb-1 font-semibold">{t("colReps")}</th>
                 </tr>
               </thead>
@@ -100,7 +101,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
                     </td>
                     {/* Each set shows its OWN unit: a workout can mix kg and lb (rule 4). */}
                     <td className="tabular-nums">
-                      {t(perSide ? "weightPerSide" : "weight", { value: number(set.weight.value), unit: set.weight.unit })}
+                      {formatSetWeight(t, exercise.loadMode, number(set.weight.value), set.weight.unit)}
                     </td>
                     <td>
                       <span className="tabular-nums">{set.reps}</span>

@@ -124,6 +124,6 @@ describe("create and aliases", () => {
   });
 
   it("the catalogue keeps exactly its own rows (user_id null) after all of the above", async () => {
-    expect((await t.db.select({ n: count() }).from(exercises).where(isNull(exercises.userId)))[0]!.n).toBe(30);
+    expect((await t.db.select({ n: count() }).from(exercises).where(isNull(exercises.userId)))[0]!.n).toBe(34);
   });
 });

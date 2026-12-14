@@ -9,7 +9,7 @@ beforeAll(async () => {
 describe("exercises", () => {
   it("lists the catalogue and getById returns aliases", async () => {
     const list = await t.repos.exercises.list(t.userA);
-    expect(list).toHaveLength(30);
+    expect(list).toHaveLength(34);
     const press = await t.repos.exercises.getById(t.userA, await t.exerciseId("incline-barbell-press"));
     expect(press.loadMode).toBe("per_side");
     expect(press.barWeight).toEqual({ value: 20, unit: "kg" });

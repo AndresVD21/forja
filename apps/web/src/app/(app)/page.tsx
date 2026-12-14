@@ -71,7 +71,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <>
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="break-words text-3xl font-bold tracking-tight">{t("title")}</h1>
         {/* The Thursday decides the month, so a week crossing two months is named after its majority. */}
         <p className="text-lg text-muted">{fmt(days[3].date, { month: "long", year: "numeric" })}</p>
       </div>
@@ -85,7 +85,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           ) : (
             emptySlot
           )}
-          <span className="text-lg font-semibold tabular-nums">
+          <span className="min-w-0 text-lg font-semibold tabular-nums">
             {format.dateTimeRange(asDate(start), asDate(end), { day: "numeric", month: "long", timeZone: "UTC" })}
           </span>
           {nextWeek ? (

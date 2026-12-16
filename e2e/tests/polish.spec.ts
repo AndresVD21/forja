@@ -244,3 +244,20 @@ test("a kept entry page does not steal focus or scroll when it becomes visible a
   await expect(page.locator('[aria-invalid="true"]:focus')).toHaveCount(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(landedAt);
 });
+
+// Decision 0016: the selected option of a segmented control is never colour alone. It has aria-checked and a 2 px
+// ring, which is a box-shadow in computed style; the unselected option has none.
+test("entry card: the selected unit (kg) is checked and carries a ring the unselected one lacks", async ({ page }) => {
+  await openEntry(page, "SmartFit Valle del Lili");
+  await pickExercise(page, "press inclinado", "Incline Barbell Press");
+  const group = page.getByRole("radiogroup", { name: "Plates per side · kg / lb" });
+  const kg = group.getByRole("radio", { name: "Kilograms", exact: true });
+  const lb = group.getByRole("radio", { name: "Pounds", exact: true });
+  await expect(kg).toHaveAttribute("aria-checked", "true");
+  await expect(lb).toHaveAttribute("aria-checked", "false");
+  const ring = (radio: typeof kg) => radio.evaluate((el) => getComputedStyle(el).boxShadow);
+  const selected = await ring(kg);
+  const other = await ring(lb);
+  expect(selected, "selected radio box-shadow").not.toMatch(/^(none|)$/);
+  expect(selected).not.toBe(other);
+});

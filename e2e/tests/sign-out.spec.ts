@@ -113,3 +113,27 @@ test("the account sheet opens, switches the language to Spanish and closes with 
   await expect(page.getByRole("heading", { level: 1, name: "Registro de entrenamiento" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("button", { name: "Cuenta e idioma" })).toBeVisible();
 });
+
+// Focus must return to the button that opened the sheet, however the sheet is closed (keyboard users otherwise
+// land at the top of the page).
+for (const [lang, opener, done] of [["en", "Account and language", "Done"], ["es", "Cuenta e idioma", "Listo"]] as const) {
+  test(`closing the account sheet with Done or Escape returns focus to the account button (${lang})`, async ({ page, context }) => {
+    await page.goto("/sign-in");
+    await signIn(page);
+    await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
+    await context.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE_URL }]); // switch after signing in (English form)
+    await page.goto("/");
+    const button = page.getByRole("banner").getByRole("button", { name: opener, exact: true });
+    await expect(button).toBeVisible();
+
+    const sheet = await openAccountSheet(page, lang);
+    await sheet.getByRole("button", { name: done, exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await openAccountSheet(page, lang);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+}

@@ -92,7 +92,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
   const lastTime = useLastTime(lastTimeExerciseId(editing, draft.exerciseId), locationId);
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3">
+    <section className="flex flex-col gap-3 rounded-2xl bg-surface p-4">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <ExerciseCombobox
@@ -123,7 +123,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
       </p>
 
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="text-meta font-medium">{weightLabel}</span>
+        <span className="text-meta text-muted">{weightLabel}</span>
         <SegmentedControl<Unit>
           label={weightLabel}
           value={draft.unit}
@@ -136,7 +136,7 @@ export function ExerciseCard({ draft, number, exercises, locationId, problems, o
       </div>
 
       {/* The reference stays on its own line, never inside the inputs (no pre-fill in M3). */}
-      {lastTime?.failed && <p className="rounded-xl bg-page px-3 py-1.5 text-meta text-muted">{t("errors.server_error")}</p>}
+      {lastTime?.failed && <p className="rounded-xl bg-fill px-3 py-1.5 text-meta text-muted">{t("errors.server_error")}</p>}
       {lastTime?.lastTime && exercise && <LastTimeLine lastTime={lastTime.lastTime} exercise={exercise} />}
 
       <SetsTable
@@ -252,5 +252,5 @@ function LastTimeLine({ lastTime, exercise }: { lastTime: LastTime; exercise: En
         ? t("referenceNoteElsewhere", { weight: describe(lastTime.weight), gym: lastTime.locationName })
         : t("referenceNote", { weight: describe(lastTime.weight) });
   }
-  return <p className="rounded-xl bg-page px-3 py-1.5 text-meta text-muted">{text}</p>;
+  return <p className="rounded-xl bg-fill px-3 py-1.5 text-meta text-muted">{text}</p>;
 }

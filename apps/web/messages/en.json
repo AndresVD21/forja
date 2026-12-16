@@ -5,7 +5,9 @@
     "spanish": "Español"
   },
   "Header": {
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "account": "Account and language",
+    "accountTitle": "Account"
   },
   "SignIn": {
     "title": "Welcome back",
@@ -333,6 +335,7 @@
     "setTypeMarker": {
       "warm_up": "W",
       "failure": "F"
-    }
+    },
+    "history": "History"
   }
 }

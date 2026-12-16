@@ -17,7 +17,7 @@ export function SelectField({ label, className, children, ...selectProps }: Sele
         <select
           id={id}
           className={cn(
-            "h-11 w-full appearance-none rounded-xl border border-field bg-surface pl-3 pr-10 text-base text-ink",
+            "h-12 w-full appearance-none rounded-xl border border-field bg-surface pl-3 pr-10 text-base text-ink",
             invalidFieldClasses,
             className,
           )}

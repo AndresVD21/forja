@@ -3,7 +3,9 @@ import type { DateTimeFormatOptions } from "next-intl";
 import { getFormatter, getMessages, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
+import { iconButtonClasses } from "@/components/icon-button";
 import { ListCardRow } from "@/components/list-card-row";
+import { buttonVariants } from "@/components/ui/button";
 import { translatedOrTyped } from "@/i18n/labels";
 import { getWeek } from "@/server/queries";
 import { getToday } from "@/server/time";
@@ -19,8 +21,8 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
   );
 }
 
-const navLinkClasses =
-  "inline-flex size-11 items-center justify-center rounded-xl border border-field bg-surface text-ink";
+// Week chevrons: the same quiet round icon button as everywhere else.
+const navLinkClasses = iconButtonClasses;
 
 async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { week } = await searchParams;
@@ -71,9 +73,9 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   return (
     <>
       <div>
-        <h1 className="break-words text-3xl font-bold tracking-tight">{t("title")}</h1>
+        <h1 className="break-words text-large-title">{t("title")}</h1>
         {/* The Thursday decides the month, so a week crossing two months is named after its majority. */}
-        <p className="text-lg text-muted">{fmt(days[3].date, { month: "long", year: "numeric" })}</p>
+        <p className="text-item-title font-normal text-muted">{fmt(days[3].date, { month: "long", year: "numeric" })}</p>
       </div>
 
       <nav aria-label={t("weekNav")} className="flex flex-col gap-2">
@@ -85,7 +87,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           ) : (
             emptySlot
           )}
-          <span className="min-w-0 text-lg font-semibold tabular-nums">
+          <span className="min-w-0 text-item-title tabular-nums">
             {format.dateTimeRange(asDate(start), asDate(end), { day: "numeric", month: "long", timeZone: "UTC" })}
           </span>
           {nextWeek ? (
@@ -101,7 +103,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
           // a thumb already is, and 44 px tall.
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center justify-center gap-2 self-center rounded-xl border border-field bg-surface px-5 text-base font-semibold text-ink"
+            className={`${buttonVariants({ variant: "text" })} self-center`}
           >
             <CalendarDays aria-hidden className="size-5" />
             {t("goToToday")}
@@ -111,8 +113,8 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
       {/* Remounted per week (key), which clears the selection when the week changes. */}
       <HistoryDays key={start} days={dayViews}>
-        <section aria-labelledby="this-week" className="flex flex-col gap-3 border-t border-line pt-4">
-          <h2 id="this-week" className="text-2xl font-bold">
+        <section aria-labelledby="this-week" className="flex flex-col gap-3">
+          <h2 id="this-week" className="text-item-title">
             {t("thisWeek")}
           </h2>
           {entries.length === 0 ? (
@@ -152,7 +154,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
                       title={translatedOrTyped(messages.Activities, entry.item.kind, entry.item.kind)}
                       detail={entry.item.notes ?? undefined}
                       badge={
-                        <span className="rounded-lg bg-page px-3 py-1 text-sm text-muted">{t("activity")}</span>
+                        <span className="rounded-lg bg-fill px-3 py-1 text-footnote text-muted">{t("activity")}</span>
                       }
                     />
                   </li>

@@ -5,7 +5,9 @@
     "spanish": "Español"
   },
   "Header": {
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "account": "Cuenta e idioma",
+    "accountTitle": "Cuenta"
   },
   "SignIn": {
     "title": "Bienvenido de nuevo",
@@ -333,6 +335,7 @@
     "setTypeMarker": {
       "warm_up": "C",
       "failure": "F"
-    }
+    },
+    "history": "Historial"
   }
 }

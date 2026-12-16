@@ -42,8 +42,9 @@ const inputClasses =
   invalidFieldClasses;
 
 // Set number (a button, with its type marker), weight, reps.
-// The two bulk buttons share a line; their labels may wrap (Spanish does), so the height is a minimum.
-const bulkButton = "min-h-11 px-2 py-1.5 text-meta leading-tight";
+// The two bulk buttons share a line when they fit; their labels may wrap (Spanish does), so the height is a minimum.
+// iOS: secondary bulk actions are plain accent text, not boxes; they wrap onto a second line when they must.
+const bulkButton = "min-h-11 px-0 py-1.5 text-meta leading-tight";
 
 // 3.25rem, not 3rem: a two-digit number with a marker ("12F") needs about 51 px. A fixed width (not `auto`) keeps
 // the header and every row aligned, since each row is its own grid.
@@ -54,7 +55,7 @@ const columns = "grid-cols-[3.25rem_minmax(0,1fr)_minmax(0,1fr)]";
 const stackedColumns = "@max-[16rem]:grid-cols-[auto_minmax(0,1fr)]";
 // The text comes from a data attribute through ::before, so the label is not a second text node next to the header
 // (a duplicate would also be read twice by tools that search the page text; screen readers use the input's own name).
-const stackedLabel = "mb-0.5 hidden text-meta font-semibold uppercase text-muted before:content-[attr(data-label)] @max-[16rem]:block";
+const stackedLabel = "mb-0.5 hidden text-footnote font-semibold text-muted before:content-[attr(data-label)] @max-[16rem]:block";
 
 export function SetsTable({ draft, exerciseName, loadMode, editing, problems, disabled, onChange }: Props) {
   const t = useTranslations("Entry");
@@ -141,11 +142,11 @@ export function SetsTable({ draft, exerciseName, loadMode, editing, problems, di
 
   return (
     <div className="@container flex flex-col">
-      <div className="grid grid-cols-2 gap-2 pb-2">
-        <Button variant="outline" fullWidth className={bulkButton} disabled={disabled} aria-label={t("markWorkingFailureFor", { exercise: exerciseName })} onClick={() => bulk(markWorkingSetsToFailure, "announceMarked")}>
+      <div className="flex flex-wrap gap-x-4 pb-1">
+        <Button variant="text" className={bulkButton} disabled={disabled} aria-label={t("markWorkingFailureFor", { exercise: exerciseName })} onClick={() => bulk(markWorkingSetsToFailure, "announceMarked")}>
           {t("markWorkingFailure")}
         </Button>
-        <Button variant="outline" fullWidth className={bulkButton} disabled={disabled} aria-label={t("clearFailureFor", { exercise: exerciseName })} onClick={() => bulk(clearFailureMarks, "announceCleared")}>
+        <Button variant="text" className={bulkButton} disabled={disabled} aria-label={t("clearFailureFor", { exercise: exerciseName })} onClick={() => bulk(clearFailureMarks, "announceCleared")}>
           {t("clearFailure")}
         </Button>
       </div>
@@ -154,7 +155,7 @@ export function SetsTable({ draft, exerciseName, loadMode, editing, problems, di
         {announcement}
       </p>
 
-      <div className={cn("grid gap-2 border-b border-line pb-1 text-meta font-semibold uppercase text-muted @max-[16rem]:hidden", columns)}>
+      <div className={cn("grid gap-2 pb-1 text-footnote font-semibold text-muted @max-[16rem]:hidden", columns)}>
         <span className="min-w-0 break-words hyphens-auto">{t("colSet")}</span>
         <span className="min-w-0 break-words hyphens-auto">{weightHeader}</span>
         <span className="min-w-0 break-words hyphens-auto">{t("colReps")}</span>
@@ -243,7 +244,7 @@ export function SetsTable({ draft, exerciseName, loadMode, editing, problems, di
 
       {/* Stays until every deleted row is restored (or the draft goes away): no timer, so it cannot vanish unseen. */}
       {draft.deleted.length > 0 && (
-        <div className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-page px-3 py-1">
+        <div className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-fill px-3 py-1">
           <span className="text-meta font-medium">{t("setRemoved")}</span>
           <Button ref={undoButton} variant="outline" disabled={disabled} aria-label={t("undoFor", { exercise: exerciseName })} onClick={handleUndo}>
             {t("undo")}

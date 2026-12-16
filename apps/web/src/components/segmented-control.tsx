@@ -1,5 +1,7 @@
 "use client";
 // Client Component because it is interactive (Radix ToggleGroup tracks the selection and gives
+// The track is a tinted fill and the selected thumb floats above it (iOS segmented control), so the choice reads
+// without brand colour; colour is kept for the primary action.
 // arrow-key navigation). The parent owns the value: this component only reports changes.
 
 import { ToggleGroup } from "radix-ui";
@@ -41,14 +43,14 @@ export function SegmentedControl<T extends string>({
       // Radix sends "" when the selected item is tapped again; a segmented control must always
       // have one choice, so we ignore that.
       onValueChange={(next) => next && onValueChange(next as T)}
-      className={cn("inline-flex rounded-xl border border-field bg-surface p-0.5", className)}
+      className={cn("inline-flex rounded-xl bg-fill p-0.5", className)}
     >
       {options.map((option) => (
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
           aria-label={option.label}
-          className="min-h-11 min-w-11 rounded-[10px] px-3 text-base font-semibold text-ink disabled:opacity-60 data-[state=on]:bg-accent data-[state=on]:text-accent-ink"
+          className="min-h-11 min-w-11 rounded-[10px] px-3 text-base font-semibold text-ink disabled:opacity-60 data-[state=on]:bg-thumb data-[state=on]:shadow-sm"
         >
           {option.text}
         </ToggleGroup.Item>

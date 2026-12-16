@@ -47,9 +47,11 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <Link href={backHref} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-field bg-surface px-3 font-semibold text-ink">
-          <ChevronLeft aria-hidden className="size-5" />
-          {t("backToHistory")}
+        {/* iOS back link: accent chevron + the previous screen's name, no box. The visible word is inside the
+            accessible name ("Back to history"), as label-in-name requires. */}
+        <Link href={backHref} aria-label={t("backToHistory")} className="-ml-2 inline-flex min-h-11 items-center gap-0.5 rounded-xl pr-3 text-accent">
+          <ChevronLeft aria-hidden className="size-6" />
+          {t("history")}
         </Link>
         {/* Keyed by version: Next keeps visited pages in memory with their state, so after an edit the old
             dialog state must not survive into the refreshed workout. */}
@@ -65,7 +67,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
 
       <div className="flex flex-col">
         <h1 id="workout-title" tabIndex={-1} className="text-balance outline-none text-page-title">{title}</h1>
-        <p className="text-base">{longDate}</p>
+        <p className="text-meta">{longDate}</p>
         <p className="text-meta text-muted">{workout.location.name}</p>
       </div>
 
@@ -78,17 +80,24 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
         const bodyweight = exercise.loadMode === "bodyweight";
         const name = locale === "es" ? exercise.nameEs : exercise.nameEn;
         return (
-          <section key={index} aria-labelledby={`exercise-${index}`} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
+          <section key={index} aria-labelledby={`exercise-${index}`} className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
             <h2 id={`exercise-${index}`} className="text-item-title break-words">
               {name}
             </h2>
-            <table className="w-full border-separate border-spacing-y-1 text-left">
+            {/* Fixed layout with the same three widths (3.25rem / rest / 4.5rem) in every card, so the Reps column lines
+                up from card to card. A real table, not display:grid rows, keeps the table semantics for screen readers. */}
+            <table className="w-full table-fixed border-separate border-spacing-y-1 text-left">
+              <colgroup>
+                <col className="w-[3.25rem]" />
+                <col />
+                <col className="w-[4.5rem]" />
+              </colgroup>
               <caption className="sr-only">{t("setsFor", { exercise: name })}</caption>
               <thead>
-                <tr className="text-meta font-semibold uppercase text-muted">
-                  <th scope="col" className="w-16 border-b border-line pb-1 font-semibold">{t("colSet")}</th>
-                  <th scope="col" className="border-b border-line pb-1 font-semibold">{t(bodyweight ? "colAdded" : "colWeight")}</th>
-                  <th scope="col" className="border-b border-line pb-1 font-semibold">{t("colReps")}</th>
+                <tr className="text-footnote font-semibold text-muted">
+                  <th scope="col" className="pb-1 font-semibold">{t("colSet")}</th>
+                  <th scope="col" className="pb-1 font-semibold">{t(bodyweight ? "colAdded" : "colWeight")}</th>
+                  <th scope="col" className="pb-1 text-right font-semibold">{t("colReps")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -103,7 +112,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
                     <td className="tabular-nums">
                       {formatSetWeight(t, exercise.loadMode, number(set.weight.value), set.weight.unit)}
                     </td>
-                    <td>
+                    <td className="text-right">
                       <span className="tabular-nums">{set.reps}</span>
                     </td>
                   </tr>

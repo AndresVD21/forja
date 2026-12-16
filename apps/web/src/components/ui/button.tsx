@@ -3,17 +3,18 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 // shadcn/ui pattern: one function that maps "variant" props to a string of classes.
-// Three looks from the boards: filled (primary), edged (outline) and plain text.
+// Three looks, iOS style: filled with the accent (primary, the one place brand colour goes), tinted grey fill
+// (outline: the name is kept so callers do not change, but it no longer has an edge) and plain accent text.
 // min-h-11 = 44 px, the minimum touch target (CLAUDE.md rule 7).
 // Exported so a <Link> can look like a button (navigation is a link, not a button).
 export const buttonVariants = cva(
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 text-base font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         primary: "bg-primary text-primary-ink min-h-12 py-2 hover:opacity-90",
-        outline: "border border-field bg-surface text-ink min-h-12 py-2 hover:bg-page",
-        text: "text-accent hover:underline",
+        outline: "bg-fill text-ink min-h-12 py-2 hover:opacity-80",
+        text: "text-accent hover:opacity-70",
       },
       fullWidth: { true: "w-full", false: "" },
     },

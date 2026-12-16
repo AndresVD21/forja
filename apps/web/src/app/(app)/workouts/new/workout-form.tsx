@@ -58,7 +58,7 @@ type Props = {
 //   field is empty, another iOS quirk of appearance-none date inputs). text-left because iOS centres the value.
 // - Check on a real iPhone or the iOS Simulator; Chrome cannot reproduce it.
 const DATE_INPUT_CLASSES =
-  "flex h-11 w-full appearance-none items-center rounded-xl border border-field bg-surface px-3 py-0 pr-12 text-left text-base text-ink tabular-nums " +
+  "flex h-12 w-full appearance-none items-center rounded-xl border border-field bg-surface px-3 py-0 pr-12 text-left text-base text-ink tabular-nums " +
   "[&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:size-full [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0 " +
   "[&::-webkit-date-and-time-value]:min-h-6 [&::-webkit-date-and-time-value]:text-left [&::-webkit-date-and-time-value]:leading-6";
 
@@ -448,7 +448,7 @@ function WorkoutFormBody({ dateInput, data, today, startDate, saved, knownExerci
       </Button>
 
       {/* Pinned to the bottom of the screen; it is the last thing in the page flow, so it never covers a row. */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 border-t border-line bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
+      <div className="material-bar sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 sm:-mx-6 sm:px-6">
         {attempted && !canSave && (
           <FieldError>{t("problems.problemsToFix", { count: problemCount })}</FieldError>
         )}

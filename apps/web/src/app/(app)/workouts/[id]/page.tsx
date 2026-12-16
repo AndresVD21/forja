@@ -80,17 +80,21 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
         const bodyweight = exercise.loadMode === "bodyweight";
         const name = locale === "es" ? exercise.nameEs : exercise.nameEn;
         return (
-          <section key={index} aria-labelledby={`exercise-${index}`} className="flex flex-col gap-2 rounded-2xl bg-surface p-4">
+          <section key={index} aria-labelledby={`exercise-${index}`} className="@container flex flex-col gap-2 rounded-2xl bg-surface p-4">
             <h2 id={`exercise-${index}`} className="text-item-title break-words">
               {name}
             </h2>
             {/* Fixed layout with the same three widths (3.25rem / rest / 4.5rem) in every card, so the Reps column lines
-                up from card to card. A real table, not display:grid rows, keeps the table semantics for screen readers. */}
-            <table className="w-full table-fixed border-separate border-spacing-y-1 text-left">
+                up from card to card. A real table, not display:grid rows, keeps the table semantics for screen readers.
+                The card is a container: when it is narrower than 16rem (200% text on a phone, where the fixed
+                columns alone would use the whole card) the table lays itself out automatically, so Weight keeps
+                room and wraps by words. Container queries count rem, so text zoom triggers them; viewport queries
+                do not. */}
+            <table className="w-full table-fixed border-separate border-spacing-y-1 text-left @max-[16rem]:table-auto">
               <colgroup>
-                <col className="w-[3.25rem]" />
+                <col className="w-[3.25rem] @max-[16rem]:w-auto" />
                 <col />
-                <col className="w-[4.5rem]" />
+                <col className="w-[4.5rem] @max-[16rem]:w-auto" />
               </colgroup>
               <caption className="sr-only">{t("setsFor", { exercise: name })}</caption>
               <thead>
@@ -109,7 +113,7 @@ async function Detail({ params, searchParams }: PageProps<"/workouts/[id]">) {
                       <span className="sr-only">{t("setNumberLabel", { number: set.setNumber, type: t(`setTypeName.${set.setType}`) })}</span>
                     </td>
                     {/* Each set shows its OWN unit: a workout can mix kg and lb (rule 4). */}
-                    <td className="tabular-nums">
+                    <td className="break-words tabular-nums">
                       {formatSetWeight(t, exercise.loadMode, number(set.weight.value), set.weight.unit)}
                     </td>
                     <td className="text-right">

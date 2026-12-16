@@ -246,7 +246,7 @@ export function SetsTable({ draft, exerciseName, loadMode, editing, problems, di
       {draft.deleted.length > 0 && (
         <div className="mt-1 flex items-center justify-between gap-3 rounded-xl bg-fill px-3 py-1">
           <span className="text-meta font-medium">{t("setRemoved")}</span>
-          <Button ref={undoButton} variant="outline" disabled={disabled} aria-label={t("undoFor", { exercise: exerciseName })} onClick={handleUndo}>
+          <Button ref={undoButton} variant="text" disabled={disabled} aria-label={t("undoFor", { exercise: exerciseName })} onClick={handleUndo}>
             {t("undo")}
           </Button>
         </div>

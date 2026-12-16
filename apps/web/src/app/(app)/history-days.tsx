@@ -82,15 +82,15 @@ export function HistoryDays({ days, children }: Props) {
         >
           {days.map((day) => {
             const isSelected = day.date === selected;
-            // The look of the day number. Three independent cues: accent text = today, filled circle = selected, dot = entries.
+            // The look of the day number. Three cues: a ring = today, a filled circle = selected, a dot below = entries. Today also has accent text, but the ring means the cue does not depend on colour alone.
             const number = (
               <span
                 aria-hidden
                 className={cn(
                   "flex size-11 items-center justify-center rounded-full text-lg font-semibold tabular-nums",
-                  // iOS calendar: the selected day is the filled accent circle; today without selection is accent text.
+                  // iOS calendar: the selected day is the filled accent circle; today without selection gets an accent ring.
                   day.isFuture && "text-muted",
-                  day.isToday && "text-accent",
+                  day.isToday && "text-accent ring-2 ring-inset ring-accent",
                   isSelected && "bg-accent text-accent-ink",
                 )}
               >

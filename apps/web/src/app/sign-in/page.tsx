@@ -19,7 +19,7 @@ export default async function SignInPage() {
       <main className="flex flex-1 flex-col gap-8 py-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <BrandLogo size="lg" />
-          <p className="text-3xl font-bold">Forja</p>
+          <p className="font-[family-name:var(--font-geist-sans)] text-3xl font-semibold text-ink">Forja</p>
           <h1 className="mt-6 text-3xl font-bold tracking-tight">{t("title")}</h1>
           <p className="text-lg text-muted">{t("subtitle")}</p>
         </div>

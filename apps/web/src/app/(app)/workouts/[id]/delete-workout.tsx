@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { useAnnounce } from "@/components/announcer";
 import { requestReloadFocus, useReloadFocus } from "@/components/reload-focus";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { iconButtonClasses } from "@/components/icon-button";
 import { Button } from "@/components/ui/button";
 import type { DeleteErrorCode } from "@/server/workout-actions";
 import { deleteWorkout } from "./actions";
@@ -65,7 +66,7 @@ export function DeleteWorkout({ id, version, workoutName, dateText, historyHref 
             ref={optionsButton}
             type="button"
             aria-label={t("options")}
-            className="inline-flex size-11 items-center justify-center rounded-full bg-fill text-ink hover:opacity-80"
+            className={`${iconButtonClasses} border border-line`}
           >
             <Ellipsis aria-hidden className="size-5" />
           </button>

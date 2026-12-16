@@ -186,7 +186,7 @@ export function SetDetailsSheet({
         {!pendingUnit && (
           <>
             <hr className="border-line" />
-            <Button variant="outline" fullWidth onClick={onDelete}>
+            <Button variant="outline" fullWidth onClick={onDelete} className="bg-fill text-failure-ink">
               <Trash2 aria-hidden className="size-5" />
               {t("sheet.delete")}
             </Button>

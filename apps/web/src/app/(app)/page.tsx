@@ -22,7 +22,6 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
 }
 
 // Week chevrons: the same quiet round icon button as everywhere else.
-const navLinkClasses = iconButtonClasses;
 
 async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const { week } = await searchParams;
@@ -81,7 +80,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       <nav aria-label={t("weekNav")} className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           {previousWeek ? (
-            <Link href={`/?week=${previousWeek}`} aria-label={t("previousWeek")} className={navLinkClasses}>
+            <Link href={`/?week=${previousWeek}`} aria-label={t("previousWeek")} className={iconButtonClasses}>
               <ChevronLeft aria-hidden className="size-5" />
             </Link>
           ) : (
@@ -91,7 +90,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
             {format.dateTimeRange(asDate(start), asDate(end), { day: "numeric", month: "long", timeZone: "UTC" })}
           </span>
           {nextWeek ? (
-            <Link href={`/?week=${nextWeek}`} aria-label={t("nextWeek")} className={navLinkClasses}>
+            <Link href={`/?week=${nextWeek}`} aria-label={t("nextWeek")} className={iconButtonClasses}>
               <ChevronRight aria-hidden className="size-5" />
             </Link>
           ) : (
@@ -114,7 +113,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
       {/* Remounted per week (key), which clears the selection when the week changes. */}
       <HistoryDays key={start} days={dayViews}>
         <section aria-labelledby="this-week" className="flex flex-col gap-3">
-          <h2 id="this-week" className="text-item-title">
+          <h2 id="this-week" className="text-section-title">
             {t("thisWeek")}
           </h2>
           {entries.length === 0 ? (
@@ -140,8 +139,7 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
                       }
                       detail={[
                         entry.item.locationName,
-                        // A non-breaking space keeps "5 sets" together: at 17 px text the line wraps, and a lone
-                        // "sets" on its own line reads as a mistake.
+                        // The messages hold a non-breaking space, so "5 sets" never splits across lines.
                         t("exercises", { count: entry.item.exerciseCount }).replace(" ", " "),
                         t("sets", { count: entry.item.setCount }).replace(" ", " "),
                       ]

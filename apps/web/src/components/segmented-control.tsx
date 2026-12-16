@@ -1,8 +1,9 @@
 "use client";
-// Client Component because it is interactive (Radix ToggleGroup tracks the selection and gives
-// The track is a tinted fill and the selected thumb floats above it (iOS segmented control), so the choice reads
-// without brand colour; colour is kept for the primary action.
-// arrow-key navigation). The parent owns the value: this component only reports changes.
+// Client Component because it is interactive: Radix ToggleGroup tracks the selection and gives arrow-key
+// navigation. The parent owns the value: this component only reports changes.
+// Look (decision 0016): a tinted track with a lighter thumb under the selected segment, like iOS. The thumb alone is
+// only ~1.2:1 against the track in light mode, so the selected segment also gets a 2 px accent ring and a
+// heavier label: two cues that do not depend on telling two greys apart.
 
 import { ToggleGroup } from "radix-ui";
 import { cn } from "@/lib/utils";
@@ -50,7 +51,7 @@ export function SegmentedControl<T extends string>({
           key={option.value}
           value={option.value}
           aria-label={option.label}
-          className="min-h-11 min-w-11 rounded-[10px] px-3 text-base font-semibold text-ink disabled:opacity-60 data-[state=on]:bg-thumb data-[state=on]:shadow-sm"
+          className="min-h-11 min-w-11 rounded-[10px] px-3 text-base font-medium text-ink disabled:opacity-60 data-[state=on]:bg-thumb data-[state=on]:font-semibold data-[state=on]:shadow-sm data-[state=on]:ring-2 data-[state=on]:ring-inset data-[state=on]:ring-accent"
         >
           {option.text}
         </ToggleGroup.Item>

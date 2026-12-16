@@ -4,7 +4,7 @@
 
 import { UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { IconButton } from "@/components/icon-button";
 import { LocaleSwitch } from "@/components/locale-switch";
@@ -17,10 +17,11 @@ export function AccountMenu() {
   const t = useTranslations("Header");
   const tLocale = useTranslations("Locale");
   const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      <IconButton label={t("account")} onClick={() => setOpen(true)}>
+      <IconButton ref={opener} label={t("account")} onClick={() => setOpen(true)}>
         <UserRound aria-hidden />
       </IconButton>
       {/* Apple: a sheet always has a visible way out besides swiping; Done matches the set-details sheet. */}
@@ -28,6 +29,11 @@ export function AccountMenu() {
         open={open}
         onOpenChange={setOpen}
         title={t("accountTitle")}
+        // The opener is a plain button, not a Dialog.Trigger, so Radix does not know where to return focus.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          opener.current?.focus();
+        }}
         headerAction={
           <Button variant="text" onClick={() => setOpen(false)} className="px-2">
             {t("done")}
@@ -36,7 +42,8 @@ export function AccountMenu() {
       >
         <div className="flex flex-col gap-4 pb-2">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-            <span className="text-item-title">{tLocale("groupLabel")}</span>
+            {/* aria-hidden: the switch below already announces "Language" as its group name. */}
+            <span aria-hidden className="text-item-title">{tLocale("groupLabel")}</span>
             <LocaleSwitch />
           </div>
           <SignOutButton />

@@ -5,7 +5,7 @@
  * components say bg-surface or text-muted and never a hex value, so a theme change
  * is a change in this one file.
  *
- * Design preview (iOS grouped style): the page is a tinted background and cards are filled surfaces on it, so
+ * iOS grouped style (decision 0016): the page is a tinted background and cards are filled surfaces on it, so
  * separation comes from fill instead of strokes. One steel-blue accent in both themes; brand colour goes on the
  * primary action and selection only (Apple: restrained colour, content first). Light is the default; dark follows
  * the phone's setting (decision 0005).
@@ -27,13 +27,11 @@
   --accent-ink: #ffffff;
   --focus: #2155d9;
   --tint: #e8eefc; /* accent-tinted background */
-  /* Set types (decision 0013). Text on its own tint is >= 6.6:1, edges >= 3.6:1, in both themes. */
+  /* Set types (decision 0013). Text on its own tint is >= 6.6:1 in both themes; chips have no edges any more (decision 0016). */
   --warmup: #fff3d1;
   --warmup-ink: #7a3e00;
-  --warmup-line: #b86e00;
   --failure: #fde8e8;
   --failure-ink: #a31515;
-  --failure-line: #c62828;
   color-scheme: light;
 }
 
@@ -55,11 +53,9 @@
     --tint: #26324d;
     --warmup: #3b2a05;
     --warmup-ink: #fcd34d;
-    --warmup-line: #c08a10;
-    --failure: #431414;
+      --failure: #431414;
     --failure-ink: #fca5a5;
-    --failure-line: #d95b5b;
-    color-scheme: dark;
+      color-scheme: dark;
   }
 }
 
@@ -81,10 +77,8 @@
   --color-tint: var(--tint);
   --color-warmup: var(--warmup);
   --color-warmup-ink: var(--warmup-ink);
-  --color-warmup-line: var(--warmup-line);
   --color-failure: var(--failure);
   --color-failure-ink: var(--failure-ink);
-  --color-failure-line: var(--failure-line);
   /* Apple: on the web use the system font. Geist is kept only for the "Forja" wordmark (var(--font-geist-sans)). */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
 }
@@ -116,7 +110,7 @@ body {
  */
 
 /*
- * Type scale (decision 0012, retuned for the iOS look). Named sizes so pages agree and nobody types a magic
+ * Type scale (decisions 0012 and 0016). Named sizes so pages agree and nobody types a magic
  * number: large title (home only), page title (pushed pages), item title (exercise names, row titles), meta
  * (secondary text) and footnote (column headers, dates). Editable inputs stay at 16 px+ because iOS Safari zooms
  * into anything smaller. rem, not px, so browser text zoom works.
@@ -133,6 +127,9 @@ body {
   --text-page-title--line-height: 1.2;
   --text-page-title--font-weight: 700;
   --text-page-title--letter-spacing: -0.025em;
+  --text-section-title: 1.25rem;
+  --text-section-title--line-height: 1.25;
+  --text-section-title--font-weight: 600;
   --text-item-title: 1.0625rem;
   --text-item-title--line-height: 1.3;
   --text-item-title--font-weight: 600;
@@ -151,7 +148,8 @@ body {
   background: color-mix(in srgb, var(--page) 78%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
 }
-@media (prefers-reduced-transparency: reduce) {
+/* prefers-contrast is the fallback for WebKit, which has no prefers-reduced-transparency. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .material-bar {
     background: var(--page);
     backdrop-filter: none;

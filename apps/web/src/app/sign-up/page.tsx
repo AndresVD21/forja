@@ -23,7 +23,7 @@ export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
       <main className="flex flex-1 flex-col gap-8 py-6">
         <div className="flex flex-col items-center gap-2 text-center">
           <BrandLogo size="lg" />
-          <p className="text-3xl font-bold">Forja</p>
+          <p className="font-[family-name:var(--font-geist-sans)] text-3xl font-semibold text-ink">Forja</p>
         </div>
         <Suspense>
           <InviteGate searchParams={searchParams} />

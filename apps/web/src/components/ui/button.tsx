@@ -3,8 +3,8 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 // shadcn/ui pattern: one function that maps "variant" props to a string of classes.
-// Three looks, iOS style: filled with the accent (primary, the one place brand colour goes), tinted grey fill
-// (outline: the name is kept so callers do not change, but it no longer has an edge) and plain accent text.
+// Three looks, iOS style: filled with the accent (primary, the one place brand colour goes), accent-tinted fill
+// (outline: the name is kept so callers do not change, but it has no edge and no grey: grey vanishes on grey cards) and plain accent text.
 // min-h-11 = 44 px, the minimum touch target (CLAUDE.md rule 7).
 // Exported so a <Link> can look like a button (navigation is a link, not a button).
 export const buttonVariants = cva(
@@ -13,7 +13,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: "bg-primary text-primary-ink min-h-12 py-2 hover:opacity-90",
-        outline: "bg-fill text-ink min-h-12 py-2 hover:opacity-80",
+        outline: "bg-tint text-accent min-h-12 py-2 hover:opacity-80",
         text: "text-accent hover:opacity-70",
       },
       fullWidth: { true: "w-full", false: "" },

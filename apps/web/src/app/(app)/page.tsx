@@ -140,8 +140,10 @@ async function History({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
                       }
                       detail={[
                         entry.item.locationName,
-                        t("exercises", { count: entry.item.exerciseCount }),
-                        t("sets", { count: entry.item.setCount }),
+                        // A non-breaking space keeps "5 sets" together: at 17 px text the line wraps, and a lone
+                        // "sets" on its own line reads as a mistake.
+                        t("exercises", { count: entry.item.exerciseCount }).replace(" ", " "),
+                        t("sets", { count: entry.item.setCount }).replace(" ", " "),
                       ]
                         .filter(Boolean)
                         .join(" · ")}

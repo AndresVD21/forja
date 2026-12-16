@@ -54,8 +54,15 @@ and the W/F set tiles.
   "Back to history". The entry page has a plain chevron. Every exercise table on the workout page uses the
   same column widths, with reps right-aligned.
 - **Floating bars.** The bottom "Log workout" and "Save workout" bars are the only translucent surface in the
-  app. A frosted material marks them as a layer that floats above the content. They become solid when the
-  phone has Reduce Transparency on, or when the browser has no `backdrop-filter`.
+  app. A frosted material marks them as a layer that floats above the content.
+  - They become solid when the browser has no `backdrop-filter`, when the browser reports Increase Contrast
+    (`prefers-contrast: more`), and when it reports Reduce Transparency (`prefers-reduced-transparency`).
+  - Safari on iPhone does not report the last one yet. On iPhone, only Increase Contrast makes the bar solid.
+  - Text over the bar stays at 4.5:1 or more either way, because the bar is 78% page colour.
+- **States are never colour alone.**
+  - The selected option of a segmented control (kg/lb, language) has a 2 px accent ring and semibold text.
+  - Today in the week strip has an accent ring when it is not the selected day.
+- **Set inputs stay 44 px tall.** Other fields are 48 px tall, but the set inputs keep 0012's density.
 
 Not taken:
 
@@ -70,4 +77,4 @@ Not taken:
 | frontend-dev / apps/web | Tokens in `globals.css` (`fill`, `thumb`, `tint` are new); the type tokens `large-title`, `page-title`, `item-title`, `meta`, `footnote` (all registered in tailwind-merge); `AccountMenu`; `.material-bar`. New screens use these tokens and no borders on cards. |
 | test-engineer / e2e | Sign out and in-app language changes go through `e2e/support/account.ts`. The 200% text tests check the account button and the sheet. |
 | backend-dev, domain-dev | Visual change only. |
-| orchestrator / docs | ARCHITECTURE 4.2 points here. The token table in `docs/assets/m3-pages/README.md` (Codex) still lists the M3 values and needs a refresh. |
+| orchestrator / docs | ARCHITECTURE 4.2 and 4.4 point here, and 0012 carries a superseded note. The token table in `docs/assets/m3-pages/README.md` (Codex) still lists the M3 values and needs a refresh. |

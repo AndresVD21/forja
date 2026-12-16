@@ -330,7 +330,8 @@ Existing private exercise references retain their scope
 ### 4.4 Compact workout and routine screens
 
 - Use compact headings, secondary labels and spacing while keeping 16 px inputs and at least
-  44 px touch targets. See [decision 0012](decisions/0012-compact-workout-layout.md).
+  44 px touch targets. See [decision 0012](decisions/0012-compact-workout-layout.md); the type sizes
+  themselves are now those of [decision 0016](decisions/0016-ios-grouped-visual-style.md).
 - A set number opens details for one of three mutually exclusive set types. Warm-ups stay
   visible in history and are excluded from working-weight selection. See
   [decision 0013](decisions/0013-workout-set-types.md).

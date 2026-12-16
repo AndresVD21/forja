@@ -18,16 +18,16 @@ export function ListCardRow({ title, eyebrow, detail, badge, href }: ListCardRow
   const content = (
     <>
       <span className="flex min-w-0 flex-1 flex-col">
-        {eyebrow && <span className="text-sm text-muted">{eyebrow}</span>}
-        <span className="text-lg font-semibold text-ink">{title}</span>
-        {detail && <span className="text-sm text-muted">{detail}</span>}
+        {eyebrow && <span className="text-footnote text-muted">{eyebrow}</span>}
+        <span className="text-item-title text-ink">{title}</span>
+        {detail && <span className="text-meta text-muted">{detail}</span>}
       </span>
       {badge}
-      {href && <ChevronRight aria-hidden className="size-5 shrink-0 text-ink" />}
+      {href && <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />}
     </>
   );
   const classes =
-    "flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3";
+    "flex min-h-11 items-center gap-3 rounded-2xl bg-surface p-4";
 
   return href ? (
     <Link href={href} className={classes}>

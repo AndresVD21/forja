@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
 import { iconButtonClasses } from "@/components/icon-button";
+import { cn } from "@/lib/utils";
 import { getEntryFormData } from "@/server/queries";
 import { getToday } from "@/server/time";
 import { resolveEntryDate } from "./entry-date";
@@ -13,9 +14,9 @@ export default async function NewWorkoutPage({ searchParams }: PageProps<"/worko
   const t = await getTranslations("Entry");
   return (
     <div className="flex flex-1 flex-col gap-3">
-      {/* Back (44 px) | title | an equal empty slot, so the title stays centred and wraps instead of touching the arrow. */}
+      {/* Borderless accent back chevron, like the detail page's back link. Back (44 px) | title | an equal empty slot, so the title stays centred and wraps instead of touching the arrow. */}
       <div className="flex items-center gap-3">
-        <Link href="/" aria-label={t("back")} className={`${iconButtonClasses} shrink-0`}>
+        <Link href="/" aria-label={t("back")} className={cn(iconButtonClasses, "shrink-0 bg-transparent text-accent")}>
           <ChevronLeft aria-hidden />
         </Link>
         <h1 className="min-w-0 flex-1 break-words text-balance text-center text-page-title">

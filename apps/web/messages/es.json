@@ -5,7 +5,10 @@
     "spanish": "Español"
   },
   "Header": {
-    "signOut": "Cerrar sesión"
+    "signOut": "Cerrar sesión",
+    "account": "Cuenta e idioma",
+    "accountTitle": "Cuenta",
+    "done": "Listo"
   },
   "SignIn": {
     "title": "Bienvenido de nuevo",
@@ -41,8 +44,8 @@
     "emptyWeek": "No hay nada registrado esta semana.",
     "workoutFallback": "Entrenamiento",
     "activity": "Actividad",
-    "exercises": "{count, plural, one {# ejercicio} other {# ejercicios}}",
-    "sets": "{count, plural, one {# serie} other {# series}}",
+    "exercises": "{count, plural, one {#\u00a0ejercicio} other {#\u00a0ejercicios}}",
+    "sets": "{count, plural, one {#\u00a0serie} other {#\u00a0series}}",
     "logWorkout": "Registrar entrenamiento",
     "weekDays": "Días de la semana",
     "daySelected": "seleccionado",
@@ -333,6 +336,7 @@
     "setTypeMarker": {
       "warm_up": "C",
       "failure": "F"
-    }
+    },
+    "history": "Historial"
   }
 }

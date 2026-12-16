@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { BASE_URL, SERVER_LOG_FILE } from "../support/env";
+import { openAccountSheet, signOut } from "../support/account";
 import { credentials, signIn } from "../support/helpers";
 import { freshEmail, inviteToken } from "../support/invites";
 
@@ -28,7 +29,7 @@ test("sign out leaves nothing behind: empty fields, show-password off, button en
   await page.goto("/sign-in");
   await signIn(page);
   await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expectCleanSignInPage(page, [credentials().email, credentials().password]);
 });
 
@@ -41,7 +42,7 @@ test("after registering and signing out: clean sign-in page and no hidden sign-u
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expectCleanSignInPage(page, [email, PASSWORD, "Clean Slate"]);
 });
 
@@ -79,7 +80,7 @@ test("the web server log never contains the password or the invite token", async
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
   // Also a failed sign-in with this password: its arguments must not be logged either.
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await page.getByRole("textbox", { name: "Email", exact: true }).fill("nobody@example.com");
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -93,3 +94,46 @@ test("the web server log never contains the password or the invite token", async
   expect(log).not.toContain(password);
   expect(log).not.toContain(token);
 });
+
+test("the account sheet opens, switches the language to Spanish and closes with Escape", async ({ page }) => {
+  await page.goto("/sign-in");
+  await signIn(page);
+  await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
+
+  const sheet = await openAccountSheet(page);
+  await expect(sheet.getByRole("radiogroup", { name: "Language" })).toBeVisible();
+  await sheet.getByRole("radio", { name: "Español" }).click();
+  // The sheet stays open and is now in Spanish, so its name changed: find it again by the new title.
+  const spanishSheet = page.getByRole("dialog", { name: "Cuenta", exact: true });
+  await expect(spanishSheet.getByRole("radio", { name: "Español" })).toBeChecked();
+
+  // While the sheet is open the page behind it is hidden from role queries, so close it before checking.
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1, name: "Registro de entrenamiento" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("button", { name: "Cuenta e idioma" })).toBeVisible();
+});
+
+// Focus must return to the button that opened the sheet, however the sheet is closed (keyboard users otherwise
+// land at the top of the page).
+for (const [lang, opener, done] of [["en", "Account and language", "Done"], ["es", "Cuenta e idioma", "Listo"]] as const) {
+  test(`closing the account sheet with Done or Escape returns focus to the account button (${lang})`, async ({ page, context }) => {
+    await page.goto("/sign-in");
+    await signIn(page);
+    await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
+    await context.addCookies([{ name: "NEXT_LOCALE", value: lang, url: BASE_URL }]); // switch after signing in (English form)
+    await page.goto("/");
+    const button = page.getByRole("banner").getByRole("button", { name: opener, exact: true });
+    await expect(button).toBeVisible();
+
+    const sheet = await openAccountSheet(page, lang);
+    await sheet.getByRole("button", { name: done, exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await openAccountSheet(page, lang);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
+}

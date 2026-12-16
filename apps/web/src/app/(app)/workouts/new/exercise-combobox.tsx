@@ -98,7 +98,8 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
 
   return (
     <div className="flex flex-col gap-1">
-      <Label htmlFor={id} className="text-item-title font-bold">
+      {/* A field label, not a heading look (iOS: labels are small and quiet; the content is the focus). */}
+      <Label htmlFor={id} className="text-meta font-normal text-muted">
         {t("exerciseName")}
       </Label>
       <div className="relative">
@@ -127,7 +128,7 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
           onFocus={() => setFocused(true)}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
-          className={cn("h-11 w-full rounded-xl border border-field bg-surface pl-10 pr-14 text-base text-ink placeholder:text-muted", invalidFieldClasses)}
+          className={cn("h-12 w-full rounded-xl border border-field bg-surface pl-10 pr-14 text-base text-ink placeholder:text-muted", invalidFieldClasses)}
         />
         {text !== "" && (
           <div className="absolute inset-y-0 right-1 flex items-center">
@@ -149,7 +150,7 @@ export function ExerciseCombobox({ exercises, text, problem, onTextChange, onSel
         role="listbox"
         aria-label={t("suggestions")}
         hidden={!open}
-        className="overflow-hidden rounded-2xl border border-line bg-surface"
+        className="overflow-hidden rounded-2xl border border-line bg-surface shadow-lg"
       >
         {suggestions.map((exercise, index) => (
           <li

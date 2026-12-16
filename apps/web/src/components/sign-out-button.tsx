@@ -20,7 +20,8 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="text" onClick={signOut} disabled={pending} className="px-2">
+    // Destructive, so the label is in the failure colour; the grey fill keeps it quiet until it is read.
+    <Button variant="outline" fullWidth onClick={signOut} disabled={pending} className="text-failure-ink">
       {t("signOut")}
     </Button>
   );

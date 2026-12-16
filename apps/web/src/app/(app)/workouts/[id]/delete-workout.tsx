@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { useAnnounce } from "@/components/announcer";
 import { requestReloadFocus, useReloadFocus } from "@/components/reload-focus";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { iconButtonClasses } from "@/components/icon-button";
 import { Button } from "@/components/ui/button";
 import type { DeleteErrorCode } from "@/server/workout-actions";
 import { deleteWorkout } from "./actions";
@@ -65,7 +66,7 @@ export function DeleteWorkout({ id, version, workoutName, dateText, historyHref 
             ref={optionsButton}
             type="button"
             aria-label={t("options")}
-            className="inline-flex size-11 items-center justify-center rounded-xl border border-field bg-surface text-ink"
+            className={`${iconButtonClasses} border border-line`}
           >
             <Ellipsis aria-hidden className="size-5" />
           </button>
@@ -74,7 +75,7 @@ export function DeleteWorkout({ id, version, workoutName, dateText, historyHref 
           <DropdownMenu.Content
             align="end"
             sideOffset={4}
-            className="z-50 min-w-48 rounded-xl border border-line bg-surface p-1 text-ink shadow-lg"
+            className="z-50 min-w-48 rounded-xl bg-surface p-1 text-ink shadow-lg"
           >
             <DropdownMenu.Item
               // The dialog is a sibling of the menu, not inside it, so the menu can close first.
@@ -82,7 +83,7 @@ export function DeleteWorkout({ id, version, workoutName, dateText, historyHref 
                 setError(null);
                 setConfirmOpen(true);
               }}
-              className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 font-semibold outline-none data-[highlighted]:bg-page"
+              className="flex min-h-11 cursor-pointer items-center rounded-lg px-3 font-semibold outline-none data-[highlighted]:bg-fill"
             >
               {t("deleteWorkout")}
             </DropdownMenu.Item>

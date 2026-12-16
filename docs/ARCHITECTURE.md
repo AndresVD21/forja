@@ -287,6 +287,10 @@ Existing private exercise references retain their scope
   (charcoal/gray/off-white), sharing sign-in, history and workout-entry structure. The metallic logo
   retains its approved colors. [Visual references and tokens](assets/m3-pages/README.md) guide components;
   they are not page images to embed.
+  **Since 2026-12-16** the look is iOS "grouped": one steel-blue accent in both themes, filled surfaces
+  instead of outlines, the system font at a 17 px body, and Sign out and the language switch moved into an
+  account sheet ([decision 0016](decisions/0016-ios-grouped-visual-style.md)). Where they differ, 0016
+  replaces the M3 token values and 0012's type sizes.
 - **Entry**: a labelled editable autocomplete offers catalogue and personal exercises without forcing a
   suggestion. Selecting one reuses its identity/history. An unmatched **Use “{name}”** choice creates a
   reusable private exercise after successful persistence; typing alone does not create one. Match exact
@@ -326,7 +330,8 @@ Existing private exercise references retain their scope
 ### 4.4 Compact workout and routine screens
 
 - Use compact headings, secondary labels and spacing while keeping 16 px inputs and at least
-  44 px touch targets. See [decision 0012](decisions/0012-compact-workout-layout.md).
+  44 px touch targets. See [decision 0012](decisions/0012-compact-workout-layout.md); the type sizes
+  themselves are now those of [decision 0016](decisions/0016-ios-grouped-visual-style.md).
 - A set number opens details for one of three mutually exclusive set types. Warm-ups stay
   visible in history and are excluded from working-weight selection. See
   [decision 0013](decisions/0013-workout-set-types.md).

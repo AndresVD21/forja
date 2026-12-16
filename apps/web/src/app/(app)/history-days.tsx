@@ -82,27 +82,26 @@ export function HistoryDays({ days, children }: Props) {
         >
           {days.map((day) => {
             const isSelected = day.date === selected;
-            // The look of the day number. Three independent cues: filled = today, ring = selected, dot = entries.
+            // The look of the day number. Three cues: a ring = today, a filled circle = selected, a dot below = entries. Today also has accent text, but the ring means the cue does not depend on colour alone.
             const number = (
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-11 items-center justify-center rounded-xl text-lg font-semibold tabular-nums",
-                  day.isToday && "bg-accent text-accent-ink",
+                  "flex size-11 items-center justify-center rounded-full text-lg font-semibold tabular-nums",
+                  // iOS calendar: the selected day is the filled accent circle; today without selection gets an accent ring.
                   day.isFuture && "text-muted",
-                  // A box-shadow ring, not an outline: the keyboard focus ring is an outline and must stay visible.
-                  isSelected && "ring-2 ring-accent ring-offset-1 ring-offset-page",
-                  isSelected && !day.isToday && "text-accent",
+                  day.isToday && "text-accent ring-2 ring-inset ring-accent",
+                  isSelected && "bg-accent text-accent-ink",
                 )}
               >
                 {day.number}
               </span>
             );
             const dot = (
-              <span aria-hidden className={cn("size-1.5 rounded-full", day.hasEntries ? "bg-ink" : "bg-transparent")} />
+              <span aria-hidden className={cn("size-1.5 rounded-full", day.hasEntries ? "bg-accent" : "bg-transparent")} />
             );
             const weekday = (
-              <span aria-hidden className="text-sm text-muted">
+              <span aria-hidden className="text-footnote text-muted">
                 {day.weekday}
               </span>
             );
@@ -141,8 +140,9 @@ export function HistoryDays({ days, children }: Props) {
 
       {children}
 
-      {/* Sticky: stays reachable at the bottom of the screen while the list scrolls. */}
-      <div className="sticky bottom-0 mt-auto flex flex-col gap-2 bg-page pb-2 pt-2">
+      {/* Sticky: stays reachable at the bottom of the screen while the list scrolls. It is the floating functional
+          layer, so it gets the translucent material (globals.css); -mx-4 lets the blur reach the screen edges. */}
+      <div className="material-bar sticky bottom-0 -mx-4 mt-auto flex flex-col gap-2 px-4 pb-2 pt-2 sm:-mx-6 sm:px-6">
         {selectedDay ? (
           <>
             <Button variant="outline" fullWidth onClick={clear}>

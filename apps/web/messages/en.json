@@ -5,7 +5,10 @@
     "spanish": "Español"
   },
   "Header": {
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "account": "Account and language",
+    "accountTitle": "Account",
+    "done": "Done"
   },
   "SignIn": {
     "title": "Welcome back",
@@ -41,8 +44,8 @@
     "emptyWeek": "Nothing logged this week.",
     "workoutFallback": "Workout",
     "activity": "Activity",
-    "exercises": "{count, plural, one {# exercise} other {# exercises}}",
-    "sets": "{count, plural, one {# set} other {# sets}}",
+    "exercises": "{count, plural, one {#\u00a0exercise} other {#\u00a0exercises}}",
+    "sets": "{count, plural, one {#\u00a0set} other {#\u00a0sets}}",
     "logWorkout": "Log workout",
     "weekDays": "Days of the week",
     "daySelected": "selected",
@@ -333,6 +336,7 @@
     "setTypeMarker": {
       "warm_up": "W",
       "failure": "F"
-    }
+    },
+    "history": "History"
   }
 }

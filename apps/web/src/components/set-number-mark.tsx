@@ -2,9 +2,9 @@ import type { SetType } from "@forja/core";
 import { cn } from "@/lib/utils";
 
 const tone: Record<SetType, string> = {
-  normal: "border-field bg-surface text-ink",
-  warm_up: "border-warmup-line bg-warmup text-warmup-ink",
-  failure: "border-failure-line bg-failure text-failure-ink",
+  normal: "bg-fill text-ink",
+  warm_up: "bg-warmup text-warmup-ink",
+  failure: "bg-failure text-failure-ink",
 };
 
 type Props = {
@@ -26,7 +26,7 @@ export function SetNumberMark({ number, setType, marker, className }: Props) {
     <span
       aria-hidden
       className={cn(
-        "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl border px-2 text-base font-semibold tabular-nums",
+        "inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-xl px-2 text-base font-semibold tabular-nums",
         tone[setType],
         className,
       )}

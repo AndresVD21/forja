@@ -43,7 +43,7 @@ export function Announcement() {
   // The live region is always in the page (empty); only its text changes, which is what gets announced.
   return (
     <div role="status" aria-live="polite">
-      {message && <p key={id} className="mb-4 rounded-xl border border-line bg-surface px-4 py-3 text-base font-medium text-ink">{message}</p>}
+      {message && <p key={id} className="mb-4 rounded-2xl bg-surface px-4 py-3 text-base font-medium text-ink">{message}</p>}
     </div>
   );
 }

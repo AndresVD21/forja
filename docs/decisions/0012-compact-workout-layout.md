@@ -19,6 +19,9 @@ recovers vertical space while keeping the logging controls usable one-handed.
 
 See the [paired boards](../assets/post-m3/workout-routines/README.md).
 
+> **Superseded in part (2026-12-16):** the Geist typeface and the type sizes above are replaced by
+> [0016](0016-ios-grouped-visual-style.md) (system font, 17 px body). The spacing, row density and wrapping rules stay.
+
 This change ships before M4, the six-week plan.
 
 ## Consequences

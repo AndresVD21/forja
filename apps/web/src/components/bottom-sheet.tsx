@@ -77,7 +77,7 @@ export function BottomSheet({
           className={cn(
             // Anchored to the bottom, centred and capped on wide screens. dvh follows the browser bars;
             // the flex column lets the middle scroll while header and footer stay in view.
-            "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-lg flex-col rounded-t-2xl border border-b-0 border-line bg-surface text-ink",
+            "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-lg flex-col rounded-t-[1.375rem] bg-surface text-ink",
             tall ? "h-[92dvh]" : "max-h-[88dvh]",
           )}
         >

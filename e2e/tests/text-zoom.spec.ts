@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BASE_URL } from "../support/env";
+import { openAccountSheet } from "../support/account";
 import { openEntry } from "../support/entry";
 import { pickExercise } from "../support/helpers";
 import { logWorkout } from "../support/saved";
@@ -12,8 +13,8 @@ const MIN_TARGET = 44;
 
 type Lang = "en" | "es";
 const WORDS = {
-  en: { radios: ["English", "Español"], signOut: "Sign out", days: "Days of the week", exercise: ["incline barbell", "Incline Barbell Press"] },
-  es: { radios: ["English", "Español"], signOut: "Cerrar sesión", days: "Días de la semana", exercise: ["press inclinado", "Press inclinado con barra"] },
+  en: { radios: ["English", "Español"], signOut: "Sign out", account: "Account and language", days: "Days of the week", exercise: ["incline barbell", "Incline Barbell Press"] },
+  es: { radios: ["English", "Español"], signOut: "Cerrar sesión", account: "Cuenta e idioma", days: "Días de la semana", exercise: ["press inclinado", "Press inclinado con barra"] },
 } as const;
 
 async function zoom(page: Page) {
@@ -45,12 +46,21 @@ async function expectReachable(page: Page, target: ReturnType<Page["locator"]>, 
   expect(box.height, `${what} height`).toBeGreaterThanOrEqual(MIN_TARGET);
 }
 
+/** Header at 200%: the logo link and the account button are reachable; the sheet it opens holds the language
+ * radios and Sign out, also reachable, with nothing pushing the page sideways. Closed again with Escape. */
 async function expectHeaderControls(page: Page, lang: Lang) {
   const header = page.getByRole("banner");
+  await expectReachable(page, header.getByRole("link", { name: "Forja" }), "logo link");
+  await expectReachable(page, header.getByRole("button", { name: WORDS[lang].account, exact: true }), "account button");
+
+  const sheet = await openAccountSheet(page, lang);
+  await expectNoHorizontalOverflow(page);
   for (const name of WORDS[lang].radios) {
-    await expectReachable(page, header.getByRole("radio", { name, exact: true }), `language radio ${name}`);
+    await expectReachable(page, sheet.getByRole("radio", { name, exact: true }), `language radio ${name}`);
   }
-  await expectReachable(page, header.getByRole("button", { name: WORDS[lang].signOut, exact: true }), "Sign out");
+  await expectReachable(page, sheet.getByRole("button", { name: WORDS[lang].signOut, exact: true }), "Sign out");
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
 }
 
 /** The seven days of the strip. Future days are not buttons (nothing can be logged yet), so each list item's

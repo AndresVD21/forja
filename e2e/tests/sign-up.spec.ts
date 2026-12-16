@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BASE_URL } from "../support/env";
+import { signOut } from "../support/account";
 import { credentials } from "../support/helpers";
 import { freshEmail, inviteToken } from "../support/invites";
 
@@ -32,7 +33,7 @@ test("register through a link: lands signed in, then signs out and signs in agai
   await expect(page).toHaveURL(/localhost:\d+\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "Training log" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL(/\/sign-in$/);
 
   // Role locators, not getByLabel: after client-side navigation Next keeps the hidden create-account page in

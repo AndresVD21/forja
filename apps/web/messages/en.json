@@ -7,7 +7,8 @@
   "Header": {
     "signOut": "Sign out",
     "account": "Account and language",
-    "accountTitle": "Account"
+    "accountTitle": "Account",
+    "done": "Done"
   },
   "SignIn": {
     "title": "Welcome back",

@@ -7,7 +7,8 @@
   "Header": {
     "signOut": "Cerrar sesión",
     "account": "Cuenta e idioma",
-    "accountTitle": "Cuenta"
+    "accountTitle": "Cuenta",
+    "done": "Listo"
   },
   "SignIn": {
     "title": "Bienvenido de nuevo",

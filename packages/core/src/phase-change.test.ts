@@ -61,6 +61,7 @@ describe("changePhase: at least one step up when the target was reached (rule 5)
   it("the same weight logged in the other unit still counts as reached", () => {
     // 20 kg = 44.0925 lb, which the app stores as 44.09 lb: a hair lighter, only because of rounding.
     expect(changePhase({ ...dumbbell, sets: [set(10, 44.09, "failure", "lb")] }).kind).toBe("increase");
+    expect(changePhase({ ...dumbbell, sets: [set(7, 44.09, "failure", "lb")] }).kind).toBe("repeat");
   });
 });
 
@@ -79,6 +80,45 @@ describe("changePhase: target missed (rule 6)", () => {
   });
   it("after an extended week, the best failure week counts", () => {
     expect(changePhase({ ...bench, sets: [set(7, 20), set(12, 20)] })).toEqual({ kind: "increase", weight: kg(22.5) });
+  });
+});
+
+describe("changePhase: mixed weights in one phase", () => {
+  it.each([
+    ["dumbbell", dumbbell, set(6, 17.5)],
+    ["bench", bench, set(5, 17.5)],
+    ["pull-up with 20 kg", pullUp, set(4, 15)],
+  ])("%s: only lighter failure sets are a miss, not a skipped week", (_name, input, failure) => {
+    expect(changePhase({ ...input, sets: [set(10, 20, "normal"), failure] })).toEqual({ kind: "repeat", weight: kg(20) });
+  });
+  it("a ramp is judged on its heaviest weight", () => {
+    const sets = [set(12, 25), set(11, 27.5), set(8, 30), set(7, 30)];
+    expect(changePhase({ ...dumbbell, sets, currentWeight: kg(30) }).kind).toBe("repeat");
+  });
+  it("per side: strength is compared with the bar included", () => {
+    // 65 kg total x 6 is worth 58.5 for 10 reps, less than 60. On plates alone it would look like more.
+    expect(changePhase({ ...bench, sets: [set(6, 22.5)] }).kind).toBe("repeat");
+  });
+  it("a long drop set does not push the weight up", () => {
+    expect(changePhase({ ...bench, sets: [set(10, 20), set(30, 12.5)] })).toEqual({ kind: "increase", weight: kg(21.25) });
+  });
+  it("a heavier set with zero reps proves nothing", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(0, 30)] }).kind).toBe("repeat");
+  });
+  it("bodyweight: heavier added load with too few reps is a miss, because body mass is unknown", () => {
+    expect(changePhase({ ...pullUp, sets: [set(8, 15)], currentWeight: kg(5) }).kind).toBe("repeat");
+  });
+  it("a weight of 0 still needs the target reps", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(3, 0)], currentWeight: kg(0) }).kind).toBe("repeat");
+  });
+});
+
+describe("changePhase: weights just under a step", () => {
+  it("55 lb converted to 24.95 kg goes to 27.5, not to 25", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(10, 24.95)], currentWeight: kg(24.95) })).toEqual({
+      kind: "increase",
+      weight: kg(27.5),
+    });
   });
 });
 
@@ -158,6 +198,13 @@ describe("proposeNewPlanStart (rule 10)", () => {
   it("without a to-failure week, assumes the target reps were possible", () => {
     // 70 kg total x 6 -> 1RM 84 -> 63 kg for 10 reps -> 21.5 per side -> 21.25
     expect(proposeNewPlanStart({ ...week6, sets: [] })).toEqual(kg(21.25));
+  });
+  it("ignores a long drop set", () => {
+    expect(proposeNewPlanStart({ ...week6, sets: [set(6, 25), set(30, 15)] })).toEqual(kg(21.25));
+  });
+  it("suggests nothing when no full rep was done at the last weight", () => {
+    expect(proposeNewPlanStart({ ...week6, sets: [set(0, 25)] })).toBeNull();
+    expect(proposeNewPlanStart({ ...week6, sets: [set(5, 20)] })).toBeNull();
   });
   it("is refused for bodyweight exercises: body mass is unknown", () => {
     expect(() => proposeNewPlanStart({ ...week6, loadMode: "bodyweight" })).toThrow(RangeError);

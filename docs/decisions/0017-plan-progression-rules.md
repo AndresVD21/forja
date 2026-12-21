@@ -32,10 +32,15 @@ Rules 5 and 7 replace PLAN decision 14, which allowed no increase on light weigh
 
 Details chosen while implementing:
 
+- **The current weight** is the heaviest working set of the phase (`representativeSet`), so a ramp of
+  25-27.5-30-30 is judged on the 30.
 - **"Reached the target"** compares strength, not only reps: 8 reps at 25 kg count for a target of 10 at 20 kg.
-  To-failure sets lighter than the current weight (drop sets) are ignored.
-- **A to-failure set with zero reps** is a missed target, not a skipped week.
-- **A new plan after a skipped week 6** assumes the target reps were possible with the weight used.
+  Bodyweight exercises compare reps only, because the full load is unknown.
+- **To-failure sets lighter than the current weight** never count towards the target. If all of them were
+  lighter, or had zero reps, the target was missed; it is not a skipped week.
+- **A weight just under a step** (55 lb = 24.95 kg) skips that step when the gain would be under a quarter of one.
+- **A new plan after a skipped week 6** assumes the target reps were possible with the weight used. If the
+  user tried but has no full rep at that weight, the app suggests nothing and shows the last plan's start.
 
 ## Alternative not taken
 

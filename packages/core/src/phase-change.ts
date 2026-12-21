@@ -17,6 +17,8 @@ import { roundDownToStep, weightToKg, type Weight } from "./weight";
 export type PhaseChangeInput = ProposalInput & {
   /** Rep target of the phase that just ended. `nextTargetReps` is the one about to start. */
   currentTargetReps: number;
+  // `currentWeight` is the heaviest working set of the phase (representativeSet), so a ramp such as
+  // 25-27.5-30-30 is judged on the 30.
 };
 
 export type PhaseChange =
@@ -37,9 +39,14 @@ function assertReps(name: string, reps: number): void {
   if (!Number.isInteger(reps) || reps < 1) throw new RangeError(`${name} must be an integer >= 1, got ${reps}`);
 }
 
-/** The next weight on the exercise's step grid that is heavier than `weight`. */
+/**
+ * The next weight on the exercise's step grid. A weight converted from the other unit can sit just under
+ * a step (55 lb = 24.95 kg); going to 25 would be no real increase, so a gain under a quarter step moves on.
+ */
 function oneStepUp(weight: Weight, step: number): Weight {
-  return { value: roundDownToStep(weight.value + step, step), unit: weight.unit };
+  const next = roundDownToStep(weight.value + step, step);
+  const value = next - weight.value < step / 4 ? roundDownToStep(next + step, step) : next;
+  return { value, unit: weight.unit };
 }
 
 function heavier(a: Weight, b: Weight): Weight {
@@ -52,18 +59,23 @@ function loadKg(weight: Weight, input: PhaseChangeInput): number {
 }
 
 /**
- * Did these to-failure sets show enough strength for the target? More reps than the target count, and
- * so do fewer reps with a heavier weight. Epley needs the full load, so bodyweight only counts reps.
+ * To-failure sets done with the current weight or a heavier one. A lighter drop set says nothing reliable
+ * about the current weight, however many reps it had.
  */
-function reachedTarget(failureSets: readonly SetLog[], input: PhaseChangeInput): boolean {
-  const { currentTargetReps } = input;
-  if (input.loadMode === "bodyweight") return failureSets.some((s) => s.reps >= currentTargetReps);
+function setsAtCurrentWeight(failureSets: readonly SetLog[], input: PhaseChangeInput): SetLog[] {
   const currentKg = loadKg(input.currentWeight, input);
-  return failureSets.some((s) => {
-    if (s.reps === 0) return false;
-    const weightAtTarget = weightForReps(estimateOneRepMax(loadKg(s.weight, input), s.reps), currentTargetReps);
-    return weightAtTarget >= currentKg - ROUNDING_TOLERANCE_KG;
-  });
+  return failureSets.filter((s) => loadKg(s.weight, input) >= currentKg - ROUNDING_TOLERANCE_KG);
+}
+
+/**
+ * Expects sets from setsAtCurrentWeight. Enough reps reaches the target, and so do fewer reps with a
+ * heavier weight if they show more strength. Epley needs the full load, so bodyweight only counts reps.
+ */
+function reachedTarget(set: SetLog, input: PhaseChangeInput): boolean {
+  if (set.reps >= input.currentTargetReps) return true;
+  if (set.reps === 0 || input.loadMode === "bodyweight") return false;
+  const oneRepMax = estimateOneRepMax(loadKg(set.weight, input), set.reps);
+  return weightForReps(oneRepMax, input.currentTargetReps) > loadKg(input.currentWeight, input);
 }
 
 /** Rules 3 to 7 of decision 0017. The result is only a default: whatever the user types wins. */
@@ -80,11 +92,11 @@ export function changePhase(input: PhaseChangeInput): PhaseChange {
     return { kind: "beat_reps", weight: currentWeight, repsToBeat };
   }
 
-  // A lighter drop set to failure says nothing reliable about the current weight, however many reps it had.
-  const currentKg = loadKg(currentWeight, input);
-  const evidence = failureSets.filter((s) => loadKg(s.weight, input) >= currentKg - ROUNDING_TOLERANCE_KG);
-
-  if (evidence.length > 0 && !reachedTarget(evidence, input)) return { kind: "repeat", weight: currentWeight };
+  const evidence = setsAtCurrentWeight(failureSets, input);
+  // Failure sets that were all lighter are a miss too: the user had to take weight off.
+  if (failureSets.length > 0 && !evidence.some((s) => reachedTarget(s, input))) {
+    return { kind: "repeat", weight: currentWeight };
+  }
   // Added load alone can't go through Epley or a percentage (decision 0015), so it moves by steps.
   if (input.loadMode === "bodyweight") return { kind: "increase", weight: stepUp };
 
@@ -94,16 +106,22 @@ export function changePhase(input: PhaseChangeInput): PhaseChange {
 
 /**
  * Rule 10: the starting weight to suggest for a new plan, from the last phase of the finished one.
- * Without a to-failure set it assumes the target reps were possible with the weight used.
+ * Without a to-failure set it assumes the target reps were possible with the weight used. Null when the
+ * user tried and has no full rep at that weight: there is nothing to calculate from.
  */
-export function proposeNewPlanStart(input: PhaseChangeInput): Weight {
+export function proposeNewPlanStart(input: PhaseChangeInput): Weight | null {
   assertReps("currentTargetReps", input.currentTargetReps);
-  if (bestFailureSet(input.sets) !== undefined) return epleyProposal(input);
-  const assumed: SetLog = {
-    setNumber: 1,
-    reps: input.currentTargetReps,
-    weight: input.currentWeight,
-    setType: "failure",
-  };
-  return epleyProposal({ ...input, sets: [assumed] });
+  if (input.loadMode === "bodyweight") throw new RangeError("a new plan start needs the full load, unknown for bodyweight");
+  const failureSets = input.sets.filter((s) => s.setType === "failure");
+  if (failureSets.length === 0) {
+    const assumed: SetLog = {
+      setNumber: 1,
+      reps: input.currentTargetReps,
+      weight: input.currentWeight,
+      setType: "failure",
+    };
+    return epleyProposal({ ...input, sets: [assumed] });
+  }
+  const evidence = setsAtCurrentWeight(failureSets, input);
+  return bestFailureSet(evidence) === undefined ? null : epleyProposal({ ...input, sets: evidence });
 }

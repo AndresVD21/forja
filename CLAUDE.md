@@ -80,6 +80,17 @@ Run one package only with `pnpm --filter @forja/core test`.
 13. If a decision in `ARCHITECTURE.md` needs to change, add a record to `docs/decisions/` and update the doc
     in the same pull request.
 
+## How much to test
+
+CI runs the full suite on every pull request, so local runs are capped:
+
+- While working, run only the tests for what you changed. Don't re-run a test that passed unless the code it
+  covers changed since.
+- Run the full suite (lint, typecheck, `pnpm test`, `pnpm build`, e2e) **once**, before the pull request is
+  opened. Whoever opens it does this; the other agents don't repeat it.
+- No cap for migrations, sign-in, user scoping and weight maths: check those as much as they need.
+- Do what was asked. List other work you notice at the end, without doing it.
+
 ## How to explain your work
 
 The owner is learning. Every PR description and final report includes:

@@ -8,7 +8,7 @@ Definitions live in `.claude/agents/`. The model is set in each file's frontmatt
 
 | Agent | Model | Job | Writes to |
 |-------|-------|-----|-----------|
-| *orchestrator* (the main session) | Opus | Breaks a milestone into tasks, hands them out, merges results, explains decisions to you | docs, task list |
+| *orchestrator* (the main session) | Opus | Breaks a milestone into tasks, hands them out, merges results, explains decisions to you | docs, task list, small changes (see below) |
 | `scaffolder` | Haiku | Mechanical setup: configs, scripts, CI files, dependency bumps | root, `packages/config`, `.github` |
 | `domain-dev` | Sonnet | Pure logic in `packages/core` | `packages/core` |
 | `backend-dev` | Sonnet | Schema, migrations, repositories, server actions, auth | `packages/db`, `apps/web/**/actions` |
@@ -44,6 +44,31 @@ plan task ─► implement ─► tests ─► review ─► you approve ─► 
 4. `reviewer` reads the diff. Findings go back to the dev agent until clean.
 5. A pull request is opened. CI runs lint, typecheck, unit, integration, e2e.
 6. You read the PR summary (which includes a "what you can learn here" section) and merge.
+
+## Which changes take the full loop
+
+| Change | Who writes it | Who checks it |
+|--------|---------------|---------------|
+| **Small**: one package, no migration, no sign-in or user-scoping code, no new decision | The orchestrator, code and test together | `reviewer`, then CI |
+| **Everything else** | The dev agents and `test-engineer`, as in the loop above | `reviewer`, then CI |
+
+A handoff costs a brief, a cold start and a report. That pays off for a feature, not for a two-line fix. The
+review is never skipped: a fresh reader catches what the author can't see. If a small change grows past its
+row, it moves to the full loop.
+
+**Milestones with domain rules (M4 first): rules, then slices.**
+
+1. The orchestrator writes the rules as test cases: a table of inputs and expected results, using the owner's
+   own examples (60 kg × 12 to failure → 65 kg for 8 reps).
+2. The owner approves or corrects the table. Nothing is built before that.
+3. The cases become failing tests in `packages/core`, and the work arrives in small pull requests that turn
+   them green.
+
+**Visual changes: one critique round.** A fresh agent critiques the screens at phone width, the findings are
+fixed, and then the owner gets a preview link. The owner can answer with marked-up screenshots; anything
+unmarked stays as it is.
+
+How much each agent tests is capped in `CLAUDE.md` ("How much to test").
 
 ## Rules that make parallel work safe
 

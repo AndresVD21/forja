@@ -106,7 +106,7 @@ function proposeOnTotalLoad(
 ): Weight {
   // Epley or +5 % on the added load alone would ignore the body, which is most of the load.
   if (input.loadMode === "bodyweight") {
-    throw new RangeError("bodyweight exercises have no weight proposal until M4 (decision 0015)");
+    throw new RangeError("bodyweight exercises have no weight proposal from a formula (decision 0015)");
   }
   // One guard for both strategies: 0 would return the 1RM itself, negatives a nonsense weight.
   if (!Number.isInteger(input.nextTargetReps) || input.nextTargetReps < 1) {

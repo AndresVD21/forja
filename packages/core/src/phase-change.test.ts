@@ -1,0 +1,165 @@
+import { describe, expect, it } from "vitest";
+import { DEFAULT_BAR_WEIGHT } from "./barbell";
+import { changePhase, proposeNewPlanStart, type PhaseChangeInput } from "./phase-change";
+import type { SetLog, SetType } from "./set-log";
+import type { Unit } from "./units";
+
+const kg = (value: number) => ({ value, unit: "kg" as const });
+
+function set(reps: number, value: number, setType: SetType = "failure", unit: Unit = "kg"): SetLog {
+  return { setNumber: 1, reps, weight: { value, unit }, setType };
+}
+
+/** Bench press: 20 kg of plates per side on a 20 kg bar, going from the 10-rep to the 8-rep phase. */
+const bench: PhaseChangeInput = {
+  sets: [],
+  currentWeight: kg(20),
+  currentTargetReps: 10,
+  nextTargetReps: 8,
+  weightStep: 1.25,
+  loadMode: "per_side",
+  barWeight: DEFAULT_BAR_WEIGHT,
+};
+const dumbbell: PhaseChangeInput = { ...bench, loadMode: "total", weightStep: 2.5 };
+const pullUp: PhaseChangeInput = { ...dumbbell, loadMode: "bodyweight" };
+
+// Rule numbers refer to the table the owner approved (docs/decisions/0017-plan-progression-rules.md).
+describe("changePhase: the owner's bench example", () => {
+  it("rule 3: 12 reps at 20 per side -> 22.5 for the 8-rep weeks", () => {
+    expect(changePhase({ ...bench, sets: [set(12, 20)] })).toEqual({ kind: "increase", weight: kg(22.5) });
+  });
+  it("rule 4: 10 reps at 22.5 per side -> 25 for the 6-rep weeks", () => {
+    const input = { ...bench, sets: [set(10, 22.5)], currentWeight: kg(22.5), currentTargetReps: 8, nextTargetReps: 6 };
+    expect(changePhase(input)).toEqual({ kind: "increase", weight: kg(25) });
+  });
+});
+
+describe("changePhase: at least one step up when the target was reached (rule 5)", () => {
+  it("20 kg dumbbell x 12: Epley rounds down to 20, the rule gives 22.5", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(12, 20)] })).toEqual({ kind: "increase", weight: kg(22.5) });
+  });
+  it("exactly the target reps counts as reached", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(10, 20)] })).toEqual({ kind: "increase", weight: kg(22.5) });
+  });
+  it("a strong failure week can go up more than one step", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(12, 60)], currentWeight: kg(60) })).toEqual({
+      kind: "increase",
+      weight: kg(65),
+    });
+  });
+  it("one step up from a weight between steps lands on a step and is still heavier", () => {
+    // 23.8 kg is a real machine in the owner's notes. Epley for 10 reps gives 25.05 -> 25.
+    expect(changePhase({ ...dumbbell, sets: [set(10, 23.8)], currentWeight: kg(23.8) })).toEqual({
+      kind: "increase",
+      weight: kg(25),
+    });
+  });
+  it("the best set decides, whatever the later sets did", () => {
+    const sets = [set(12, 20), set(9, 20), set(7, 20), set(6, 20)];
+    expect(changePhase({ ...bench, sets }).kind).toBe("increase");
+  });
+  it("the same weight logged in the other unit still counts as reached", () => {
+    // 20 kg = 44.0925 lb, which the app stores as 44.09 lb: a hair lighter, only because of rounding.
+    expect(changePhase({ ...dumbbell, sets: [set(10, 44.09, "failure", "lb")] }).kind).toBe("increase");
+  });
+});
+
+describe("changePhase: target missed (rule 6)", () => {
+  it("7 of 10 reps: repeat the week with the same weight, never lighter", () => {
+    expect(changePhase({ ...bench, sets: [set(7, 20)] })).toEqual({ kind: "repeat", weight: kg(20) });
+  });
+  it("not one full rep is a miss, not a skipped week", () => {
+    expect(changePhase({ ...bench, sets: [set(0, 20)] })).toEqual({ kind: "repeat", weight: kg(20) });
+  });
+  it("many reps with a lighter weight don't count as reaching it", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(10, 15), set(8, 20)] }).kind).toBe("repeat");
+  });
+  it("fewer reps with a heavier weight can count: 25 x 8 shows more strength than 20 x 10", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(8, 25)] }).kind).toBe("increase");
+  });
+  it("after an extended week, the best failure week counts", () => {
+    expect(changePhase({ ...bench, sets: [set(7, 20), set(12, 20)] })).toEqual({ kind: "increase", weight: kg(22.5) });
+  });
+});
+
+describe("changePhase: no to-failure sets (rule 7)", () => {
+  it("+5 % when that is at least a step", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(10, 100, "normal")], currentWeight: kg(100) })).toEqual({
+      kind: "increase",
+      weight: kg(105),
+    });
+  });
+  it("one step when +5 % would round to nothing", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(10, 20, "normal")] })).toEqual({ kind: "increase", weight: kg(22.5) });
+  });
+  it("a warm-up is not evidence either way", () => {
+    expect(changePhase({ ...dumbbell, sets: [set(3, 20, "warm_up")] }).kind).toBe("increase");
+  });
+});
+
+describe("changePhase: bodyweight exercises", () => {
+  it("with added load: one step up when the target was reached", () => {
+    expect(changePhase({ ...pullUp, sets: [set(11, 5)], currentWeight: kg(5) })).toEqual({
+      kind: "increase",
+      weight: kg(7.5),
+    });
+  });
+  it("with added load: repeat when it was missed", () => {
+    expect(changePhase({ ...pullUp, sets: [set(8, 5)], currentWeight: kg(5) })).toEqual({
+      kind: "repeat",
+      weight: kg(5),
+    });
+  });
+  it("with added load: reps done without it don't count", () => {
+    expect(changePhase({ ...pullUp, sets: [set(15, 0), set(6, 5)], currentWeight: kg(5) }).kind).toBe("repeat");
+  });
+  it("with added load and no failure week: one step up", () => {
+    expect(changePhase({ ...pullUp, sets: [], currentWeight: kg(5) })).toEqual({ kind: "increase", weight: kg(7.5) });
+  });
+  it("without added load: beat the best to-failure reps", () => {
+    expect(changePhase({ ...pullUp, sets: [set(9, 0), set(12, 0), set(20, 0, "warm_up")], currentWeight: kg(0) })).toEqual({
+      kind: "beat_reps",
+      weight: kg(0),
+      repsToBeat: 12,
+    });
+  });
+  it("without added load or failure sets there is nothing to beat yet", () => {
+    expect(changePhase({ ...pullUp, sets: [set(10, 0, "normal")], currentWeight: kg(0) })).toEqual({
+      kind: "beat_reps",
+      weight: kg(0),
+      repsToBeat: null,
+    });
+  });
+});
+
+describe("changePhase: units and validation", () => {
+  it("stays in the unit of the current weight", () => {
+    const input = { ...dumbbell, currentWeight: { value: 45, unit: "lb" as const }, weightStep: 5 };
+    expect(changePhase({ ...input, sets: [set(10, 45, "failure", "lb")] })).toEqual({
+      kind: "increase",
+      weight: { value: 50, unit: "lb" },
+    });
+  });
+  it.each([0, -1, 1.5, NaN])("rejects rep targets of %s", (reps) => {
+    expect(() => changePhase({ ...bench, currentTargetReps: reps })).toThrow(RangeError);
+    expect(() => changePhase({ ...bench, nextTargetReps: reps, sets: [set(7, 20)] })).toThrow(RangeError);
+  });
+  it("rejects a step of 0 even when the weight would not change", () => {
+    expect(() => changePhase({ ...bench, weightStep: 0, sets: [set(7, 20)] })).toThrow(RangeError);
+  });
+});
+
+describe("proposeNewPlanStart (rule 10)", () => {
+  const week6: PhaseChangeInput = { ...bench, currentWeight: kg(25), currentTargetReps: 6, nextTargetReps: 10 };
+
+  it("25 per side x 8 in week 6 -> 22.5 for 10 reps", () => {
+    expect(proposeNewPlanStart({ ...week6, sets: [set(8, 25)] })).toEqual(kg(22.5));
+  });
+  it("without a to-failure week, assumes the target reps were possible", () => {
+    // 70 kg total x 6 -> 1RM 84 -> 63 kg for 10 reps -> 21.5 per side -> 21.25
+    expect(proposeNewPlanStart({ ...week6, sets: [] })).toEqual(kg(21.25));
+  });
+  it("is refused for bodyweight exercises: body mass is unknown", () => {
+    expect(() => proposeNewPlanStart({ ...week6, loadMode: "bodyweight" })).toThrow(RangeError);
+  });
+});

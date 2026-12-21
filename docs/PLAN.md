@@ -46,6 +46,9 @@
   **down** to the smallest plate step (2.5 kg / 5 lb by default, configurable per exercise).
   Example: 60 kg × 12 reps to failure → 1RM ≈ 84 kg → for 8 reps: 84 / (1 + 8/30) ≈ 66.3 → **65 kg** proposed.
 - If there is no failure data (week skipped), fall back to "+5 %, rounded to the plate step".
+- **The weight always goes up by at least one step** when the target was reached. When it was missed, the app
+  suggests repeating the week and keeps the weight. After week 6 the user can start a new plan with new weights.
+  All rules, with examples: [decision 0017](decisions/0017-plan-progression-rules.md).
 - The proposal is only a default in the input; whatever I type wins and is what gets stored.
 
 ### 2.3 Ideas borrowed from known apps (post-MVP backlog)
@@ -197,6 +200,7 @@ Scope and page designs: [decision 0004](decisions/0004-m3-page-designs.md) (desi
 Compact layout (0012) and set types (0013) ship before M4. Routines, catalogue sharing and initial technique guidance (0014) ship after M4.
 
 ### M4 — The 6-week plan
+- [x] Progression rules in `packages/core`: phase change, bodyweight, new plan start ([decision 0017](decisions/0017-plan-progression-rules.md))
 - [ ] Create plan from template, choose exercises and starting weights (*frontend-dev* + *backend-dev*)
 - [ ] "Today" screen: what the plan asks for, pre-filled (*frontend-dev*)
 - [ ] Proposal shown on phase change, manual override (*frontend-dev*)
@@ -225,7 +229,7 @@ Every milestone closes with a *reviewer* pass and an update of the docs.
 | 12 | Sets | Always 4 sets per exercise in the notes |
 | 13 | Early gym | Weeks 1–7 without a gym named were at Valle del Lili |
 | 8 | Language | English and Spanish |
-| 14 | Fallback rounding | The "+5 %" fallback rounds to the **nearest** weight step, even when that means no increase on a light weight (20 kg → 21 → 20 with a 2.5 kg step). Decided 2026-11-16 |
+| 14 | Fallback rounding | The "+5 %" fallback rounds to the **nearest** weight step, even when that means no increase on a light weight (20 kg → 21 → 20 with a 2.5 kg step). Decided 2026-11-16. **Replaced on 2026-12-21**: at least one step up ([decision 0017](decisions/0017-plan-progression-rules.md)) |
 
 ### What the sample data changed in the design
 
@@ -282,4 +286,5 @@ Not blocking. Correct them whenever convenient; they only affect seed data.
 
 15. **Technique cue ownership** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). The owner's logged exercises define the initial batch. Who writes and reviews the English and Spanish cues based on published exercise guides?
 16. **M4 routine integration** ([0014](decisions/0014-routines-and-catalogue-suggestions.md)). Can a plan day start from a saved routine, and how would routine targets and plan-proposed targets interact?
-17. **How bodyweight exercises progress in M4** ([0015](decisions/0015-bodyweight-exercises.md)). No body mass is stored and weight proposals are refused for them. Should a plan target reps first and suggest adding load once every working set reaches it, or something else?
+17. ~~How bodyweight exercises progress in M4~~ — decided 2026-12-21 in [decision 0017](decisions/0017-plan-progression-rules.md): with added load they follow the cycle one step at a time; without it, the target is to beat the last to-failure reps.
+18. **Bodyweight exercises in a new plan** ([0017](decisions/0017-plan-progression-rules.md)). The formula needs the full load, which is unknown for them. Which added load should the next plan suggest: one step above the last plan's start, or the same start?

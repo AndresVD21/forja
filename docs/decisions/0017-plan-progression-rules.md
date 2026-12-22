@@ -28,12 +28,15 @@ steps; the dumbbell uses 2.5 kg steps.
 **Bodyweight exercises** with added load follow the same cycle, one step at a time. Without added load, fewer reps
 would only make them easier, so the plan asks the user to beat their best to-failure reps.
 
+A new plan starts them **one step above the last plan's start** (owner, 2026-12-22): pull-ups that went from +5 to
++10 kg start again at +7.5 kg. The formula can't be used, because it needs the full load.
+
 Rules 5 and 7 replace PLAN decision 14, which allowed no increase on light weights.
 
 Details chosen while implementing:
 
-- **The current weight** is the heaviest working set of the phase (`representativeSet`), so a ramp of
-  25-27.5-30-30 is judged on the 30.
+- **The current weight** is the one chosen for the phase (`plan_targets.chosen_weight`), not the heaviest set
+  logged. Going heavier in the to-failure week then counts for the user instead of setting a harder target.
 - **"Reached the target"** compares strength, not only reps: 8 reps at 25 kg count for a target of 10 at 20 kg.
   Bodyweight exercises compare reps only, because the full load is unknown.
 - **To-failure sets lighter than the current weight** never count towards the target. If all of them were
@@ -41,6 +44,8 @@ Details chosen while implementing:
 - **A weight just under a step** (55 lb = 24.95 kg) skips that step when the gain would be under a quarter of one.
 - **A new plan after a skipped week 6** assumes the target reps were possible with the weight used. If the
   user tried but has no full rep at that weight, the app suggests nothing and shows the last plan's start.
+- **A new bodyweight start** is never above the load the last plan ended with. If the load never went up, one
+  step more would be heavier than anything that plan asked for.
 
 ## Alternative not taken
 
@@ -51,6 +56,6 @@ rules sit on top of it in `packages/core/src/phase-change.ts` and either one can
 
 | Owner / package | Implementation handoff |
 |---|---|
-| packages/core | `changePhase` (rules 3 to 7 and bodyweight) and `proposeNewPlanStart` (rule 10), one test per rule. `extendWeek` already covers rule 8. |
+| packages/core | `changePhase` (rules 3 to 7 and bodyweight), `proposeNewPlanStart` (rule 10) and `proposeNewBodyweightStart` (rule 10, bodyweight), one test per rule. `extendWeek` already covers rule 8. |
 | backend-dev, frontend-dev | Call these functions, not the formulas. Show `repeat` as a suggestion with "Extend week" next to it, and `beat_reps` as reps to beat. Take the sets of the phase at the same location first (rule 11 in `CLAUDE.md`). |
-| orchestrator | PLAN 2.2, decision 14 and question 17 updated here. Question 18 opened: the starting load of a bodyweight exercise in a new plan. |
+| orchestrator | PLAN 2.2, decision 14 and question 17 updated here. Question 18 (the starting load of a bodyweight exercise in a new plan) answered on 2026-12-22. |

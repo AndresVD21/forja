@@ -17,8 +17,8 @@ import { roundDownToStep, weightToKg, type Weight } from "./weight";
 export type PhaseChangeInput = ProposalInput & {
   /** Rep target of the phase that just ended. `nextTargetReps` is the one about to start. */
   currentTargetReps: number;
-  // `currentWeight` is the heaviest working set of the phase (representativeSet), so a ramp such as
-  // 25-27.5-30-30 is judged on the 30.
+  // `currentWeight` is the weight chosen for the phase (plan_targets.chosen_weight), not the heaviest set
+  // logged: going heavier in the to-failure week must count for the user, not become a harder target.
 };
 
 export type PhaseChange =
@@ -111,7 +111,7 @@ export function changePhase(input: PhaseChangeInput): PhaseChange {
  */
 export function proposeNewPlanStart(input: PhaseChangeInput): Weight | null {
   assertReps("currentTargetReps", input.currentTargetReps);
-  if (input.loadMode === "bodyweight") throw new RangeError("a new plan start needs the full load, unknown for bodyweight");
+  if (input.loadMode === "bodyweight") throw new RangeError("use proposeNewBodyweightStart: the formula needs the full load");
   const failureSets = input.sets.filter((s) => s.setType === "failure");
   if (failureSets.length === 0) {
     const assumed: SetLog = {
@@ -124,4 +124,23 @@ export function proposeNewPlanStart(input: PhaseChangeInput): Weight | null {
   }
   const evidence = setsAtCurrentWeight(failureSets, input);
   return bestFailureSet(evidence) === undefined ? null : epleyProposal({ ...input, sets: evidence });
+}
+
+/**
+ * Rule 10 for bodyweight exercises, where the formula can't help: one step above the added load the last
+ * plan started with. Never more than the load it ended with, because one step more would then be heavier than
+ * anything that plan asked for. That also keeps an exercise done without added load at 0.
+ * When that limit applies, the load comes back as it was entered, so it can be in `lastWeight`'s unit.
+ */
+export function proposeNewBodyweightStart(input: {
+  /** Added load in week 1 of the finished plan. */
+  lastStart: Weight;
+  /** Added load chosen for its last phase, like `currentWeight` in PhaseChangeInput. */
+  lastWeight: Weight;
+  /** In `lastStart`'s unit. */
+  weightStep: number;
+}): Weight {
+  const { lastStart, lastWeight, weightStep } = input;
+  const stepUp = oneStepUp(lastStart, weightStep);
+  return weightToKg(stepUp) <= weightToKg(lastWeight) + ROUNDING_TOLERANCE_KG ? stepUp : lastWeight;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_BAR_WEIGHT } from "./barbell";
-import { changePhase, proposeNewPlanStart, type PhaseChangeInput } from "./phase-change";
+import { changePhase, proposeNewBodyweightStart, proposeNewPlanStart, type PhaseChangeInput } from "./phase-change";
 import type { SetLog, SetType } from "./set-log";
 import type { Unit } from "./units";
 
@@ -76,7 +76,9 @@ describe("changePhase: target missed (rule 6)", () => {
     expect(changePhase({ ...dumbbell, sets: [set(10, 15), set(8, 20)] }).kind).toBe("repeat");
   });
   it("fewer reps with a heavier weight can count: 25 x 8 shows more strength than 20 x 10", () => {
-    expect(changePhase({ ...dumbbell, sets: [set(8, 25)] }).kind).toBe("increase");
+    // The normal week was done at the chosen 20 kg; only the to-failure week went heavier.
+    const sets = [set(10, 20, "normal"), set(8, 25)];
+    expect(changePhase({ ...dumbbell, sets })).toEqual({ kind: "increase", weight: kg(25) });
   });
   it("after an extended week, the best failure week counts", () => {
     expect(changePhase({ ...bench, sets: [set(7, 20), set(12, 20)] })).toEqual({ kind: "increase", weight: kg(22.5) });
@@ -91,9 +93,10 @@ describe("changePhase: mixed weights in one phase", () => {
   ])("%s: only lighter failure sets are a miss, not a skipped week", (_name, input, failure) => {
     expect(changePhase({ ...input, sets: [set(10, 20, "normal"), failure] })).toEqual({ kind: "repeat", weight: kg(20) });
   });
-  it("a ramp is judged on its heaviest weight", () => {
+  it("a ramp is judged on the weight chosen for the phase", () => {
     const sets = [set(12, 25), set(11, 27.5), set(8, 30), set(7, 30)];
-    expect(changePhase({ ...dumbbell, sets, currentWeight: kg(30) }).kind).toBe("repeat");
+    expect(changePhase({ ...dumbbell, sets, currentWeight: kg(25) })).toEqual({ kind: "increase", weight: kg(30) });
+    expect(changePhase({ ...dumbbell, sets, currentWeight: kg(30) })).toEqual({ kind: "repeat", weight: kg(30) });
   });
   it("per side: strength is compared with the bar included", () => {
     // 65 kg total x 6 is worth 58.5 for 10 reps, less than 60. On plates alone it would look like more.
@@ -119,6 +122,14 @@ describe("changePhase: weights just under a step", () => {
       kind: "increase",
       weight: kg(27.5),
     });
+  });
+  it.each([
+    ["a gain just under a quarter step is skipped", 24.4, 27.5],
+    ["a gain just over a quarter step counts", 24.3, 25],
+  ])("%s", (_name, current, expected) => {
+    // Bodyweight, because there only the step decides.
+    const input = { ...pullUp, sets: [set(10, current)], currentWeight: kg(current) };
+    expect(changePhase(input)).toEqual({ kind: "increase", weight: kg(expected) });
   });
 });
 
@@ -208,5 +219,32 @@ describe("proposeNewPlanStart (rule 10)", () => {
   });
   it("is refused for bodyweight exercises: body mass is unknown", () => {
     expect(() => proposeNewPlanStart({ ...week6, loadMode: "bodyweight" })).toThrow(RangeError);
+  });
+});
+
+describe("proposeNewBodyweightStart (rule 10, bodyweight)", () => {
+  const lb = (value: number) => ({ value, unit: "lb" as const });
+
+  it.each([
+    ["started at +5, ended at +10: one step above the start", 5, 10, 7.5],
+    ["ended exactly one step up: that weight", 5, 7.5, 7.5],
+    ["ended between the start and one step up: that load", 5, 6, 6],
+    ["never went up: the same start, not a heavier one", 5, 5, 5],
+    ["ended lighter than it started: the lighter load", 10, 5, 5],
+    ["no added load in the whole plan: still none", 0, 0, 0],
+    ["load added during the plan: one step above 0", 0, 5, 2.5],
+  ])("%s", (_name, start, end, expected) => {
+    expect(proposeNewBodyweightStart({ lastStart: kg(start), lastWeight: kg(end), weightStep: 2.5 })).toEqual(kg(expected));
+  });
+  it("compares across units", () => {
+    expect(proposeNewBodyweightStart({ lastStart: lb(10), lastWeight: kg(10), weightStep: 5 })).toEqual(lb(15));
+    // 7.5 kg is stored as 16.53 lb, a hair lighter only because of rounding.
+    expect(proposeNewBodyweightStart({ lastStart: kg(5), lastWeight: lb(16.53), weightStep: 2.5 })).toEqual(kg(7.5));
+  });
+  it("returns the last load as entered when that is the limit", () => {
+    expect(proposeNewBodyweightStart({ lastStart: lb(10), lastWeight: kg(5), weightStep: 5 })).toEqual(kg(5));
+  });
+  it("rejects a step of 0", () => {
+    expect(() => proposeNewBodyweightStart({ lastStart: kg(5), lastWeight: kg(10), weightStep: 0 })).toThrow(RangeError);
   });
 });

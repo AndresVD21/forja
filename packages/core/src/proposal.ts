@@ -162,7 +162,7 @@ export function proposeNextWeight(input: ProposalInput): { weight: Weight; metho
   // sets and percentageProposal does not read `sets`. Filtering here keeps any future strategy
   // that does read them from mistaking a ramp-up set for working weight.
   // M4 NOTE: percentageProposal reads `currentWeight`, which this filter cannot protect. The
-  // caller must derive currentWeight from working sets only (see representativeSet).
+  // caller must pass the weight chosen for the phase (decision 0017), never a warm-up's.
   const working = { ...input, sets: workingSets(input.sets) };
   // Only *whether* a failure set exists matters here, not which one is best. Comparing per-side
   // numbers as recorded is therefore harmless; epleyProposal re-picks the best set on total load.

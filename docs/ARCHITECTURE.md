@@ -133,8 +133,8 @@ is the set of Server Actions plus `packages/db` and `packages/core`.
   ([decision 0010](decisions/0010-dumbbell-weight-copy.md)).
   A third mode, `bodyweight` (dips, push-ups, pull-ups), stores only the **added** load: blank means body
   weight only and is stored as 0. No body mass is stored, so these exercises compare by added load, then reps,
-  and weight proposals are refused for them until M4 decides how they progress
-  ([decision 0015](decisions/0015-bodyweight-exercises.md)).
+  and the formulas refuse them ([decision 0015](decisions/0015-bodyweight-exercises.md)). In a plan they progress
+  by steps, or by reps when there is no added load ([decision 0017](decisions/0017-plan-progression-rules.md)).
 - **Why it needs care**: the proposal formula works on the weight actually lifted. 20 kg per side is really
   `2 × 20 + 20 = 60 kg`. Applying a percentage to "20" instead of "60" would give increases that are far too
   small or too large. So `core` converts to total load, does the maths, converts back, and rounds to plates
@@ -157,6 +157,8 @@ is the set of Server Actions plus `packages/db` and `packages/core`.
 - **Pattern**: *Strategy* — the function that proposes the next weight is swappable (`epleyProposal`,
   `percentageProposal`), chosen per plan. *Template method* in spirit: the plan template fixes the sequence,
   the strategy fills in the numbers.
+- **Rules on top**: `changePhase` in `packages/core/src/phase-change.ts` applies the owner's rules to the formula's
+  answer: at least one step up, or repeat the week ([decision 0017](decisions/0017-plan-progression-rules.md)).
 
 ### 2.12 Two languages
 

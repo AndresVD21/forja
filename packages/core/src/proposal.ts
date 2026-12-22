@@ -106,7 +106,7 @@ function proposeOnTotalLoad(
 ): Weight {
   // Epley or +5 % on the added load alone would ignore the body, which is most of the load.
   if (input.loadMode === "bodyweight") {
-    throw new RangeError("bodyweight exercises have no weight proposal until M4 (decision 0015)");
+    throw new RangeError("bodyweight exercises have no weight proposal from a formula (decision 0015)");
   }
   // One guard for both strategies: 0 would return the 1RM itself, negatives a nonsense weight.
   if (!Number.isInteger(input.nextTargetReps) || input.nextTargetReps < 1) {
@@ -162,7 +162,7 @@ export function proposeNextWeight(input: ProposalInput): { weight: Weight; metho
   // sets and percentageProposal does not read `sets`. Filtering here keeps any future strategy
   // that does read them from mistaking a ramp-up set for working weight.
   // M4 NOTE: percentageProposal reads `currentWeight`, which this filter cannot protect. The
-  // caller must derive currentWeight from working sets only (see representativeSet).
+  // caller must pass the weight chosen for the phase (decision 0017), never a warm-up's.
   const working = { ...input, sets: workingSets(input.sets) };
   // Only *whether* a failure set exists matters here, not which one is best. Comparing per-side
   // numbers as recorded is therefore harmless; epleyProposal re-picks the best set on total load.
